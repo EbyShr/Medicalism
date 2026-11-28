@@ -470,11 +470,61 @@ body.focus-mode-active .v2-sidebar {
 .v2-source-strip {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px 18px;
   padding-top: 12px;
   border-top: 1px solid var(--border-subtle);
   font-size: 12px;
   color: var(--text-muted);
+}
+
+.v2-incomplete-source-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--state-warning-bg);
+  border: 1px solid var(--state-warning-border);
+  color: var(--state-warning);
+}
+
+.v2-objectives-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-inline-start: 4px solid var(--accent-primary);
+  border-radius: 16px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  box-shadow: var(--v2-card-shadow);
+}
+
+.v2-objectives-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--accent-primary);
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.v2-objectives-list {
+  margin: 0;
+  padding-inline-start: 20px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.75;
+}
+
+.v2-objectives-list li {
+  margin-bottom: 4px;
+}
+
+.v2-objectives-list li:last-child {
+  margin-bottom: 0;
 }
 
 .v2-cram-summary-banner {
@@ -756,6 +806,7 @@ details.v2-accordion[open] > summary .v2-acc-chevron {
 .v2-callout[data-kind="exam_trap"] { background: var(--state-warning-bg); border-color: var(--state-warning-border); border-inline-start-color: var(--state-warning); }
 .v2-callout[data-kind="red_flag"] { background: var(--state-danger-bg); border-color: var(--state-danger-border); border-inline-start-color: var(--state-danger); }
 .v2-callout[data-kind="pearl"] { background: var(--state-success-bg); border-color: var(--state-success-border); border-inline-start-color: var(--state-success); }
+.v2-callout[data-kind="guideline_update"],
 .v2-callout[data-kind="acog_update"] { background: var(--state-info-bg); border-color: var(--state-info-border); border-inline-start-color: var(--state-info); }
 
 .v2-callout-title { font-size: 13px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
@@ -1405,6 +1456,39 @@ mark.user-highlight[data-color="blue"] { background: #bae6fd; }
   @keyframes v2PillSlideUp { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
   .highlight-popover.popover-bottom-dock { animation: v2PillSlideUp 180ms cubic-bezier(0.16, 1, 0.3, 1); }
 }
+.v2-table-card > .v2-source-ref-row,
+.v2-osce-card > .v2-source-ref-row {
+  margin-top: 0;
+  padding: 6px 12px 8px;
+}
+
+.v2-stat-strip > .v2-source-ref-row {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+}
+
+.v2-source-ref-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.v2-source-ref {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  opacity: 0.85;
+  background: var(--bg-surface-secondary);
+  border: 1px solid var(--border-subtle);
+  padding: 1px 8px;
+  border-radius: 9999px;
+  unicode-bidi: plaintext;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 body.brush-highlight-mode #chapterContentArea,
 body.brush-highlight-mode #main-content,
 body.brush-highlight-mode .chapter-content { user-select: none !important; -webkit-user-select: none !important; -webkit-touch-callout: none !important; cursor: text; }

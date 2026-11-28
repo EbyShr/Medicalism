@@ -1985,3 +1985,15 @@ body.portal-page,
   color: #2dd4bf;
   border-color: rgba(45, 212, 191, 0.36);
 }
+
+.pill-demography {
+  background: rgba(217, 119, 6, 0.12);
+  color: #d97706;
+  border: 1px solid rgba(217, 119, 6, 0.3);
+}
+
+[data-theme="dark"] .pill-demography {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.36);
+}

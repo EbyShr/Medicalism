@@ -134,6 +134,7 @@ try {
 // 4. V2 Native Courses (e.g., OB/GYN, Pediatrics...)
 const V2_TRACK_META = {
   obgyn: { page: './obgyn.html', label: 'زنان و زایمان', pillClass: 'pill-obgyn' },
+  demography: { page: './demography.html', label: 'اصول جمعیت‌شناسی', pillClass: 'pill-demography' },
   pediatrics: { page: './pediatrics.html', label: 'اطفال', pillClass: 'pill-peds' },
   internal: { page: './internal.html', label: 'داخلی', pillClass: 'pill-int' }
 };

@@ -264,7 +264,7 @@
     var src = entry.dataFile || ('./data/' + state.courseId + '/' + entry.id + '.js');
     var p = new Promise(function (resolve, reject) {
       var sc = document.createElement('script');
-      sc.src = src + (src.indexOf('?') === -1 ? '?v=20261121' : '');
+      sc.src = src + (src.indexOf('?') === -1 ? '?v=20261129b' : '');
       sc.async = true;
       sc.onload = function () {
         delete state.inflight[entry.id];
@@ -287,7 +287,21 @@
    * ======================================================================== */
   function blockAttrs(b, cramOverride) {
     var cram = typeof cramOverride === 'boolean' ? cramOverride : Boolean(b.cram);
-    return 'data-v2-block="' + esc(b.type || '') + '" data-block-type="' + esc(b.type || '') + '" data-block-id="' + esc(b.blockId || b.id) + '" data-cram="' + (cram ? 'true' : 'false') + '"';
+    var attrs = 'data-v2-block="' + esc(b.type || '') + '" data-block-type="' + esc(b.type || '') + '" data-block-id="' + esc(b.blockId || b.id) + '" data-cram="' + (cram ? 'true' : 'false') + '"';
+    if (b.verification !== undefined && b.verification !== null && b.verification !== '') {
+      var verVal = typeof b.verification === 'string'
+        ? b.verification
+        : (b.verification.status || b.verification.verifiedBy || 'verified');
+      attrs += ' data-verification="' + esc(verVal) + '"';
+    }
+    return attrs;
+  }
+
+  function renderBlockSourceRef(b) {
+    if (!b || !b.sourceRef || typeof b.sourceRef !== 'string') return '';
+    var ref = b.sourceRef.trim();
+    if (!ref) return '';
+    return '<div class="v2-source-ref-row"><span class="v2-source-ref" title="مرجع منبع">' + esc(ref) + '</span></div>';
   }
 
   function renderBlock(b, chId) {
@@ -299,6 +313,7 @@
       case 'table': return renderTable(b);
       case 'callout': return renderCallout(b);
       case 'pathway': return renderPathway(b);
+      case 'clinical_timeline':
       case 'gestational_timeline': return renderTimeline(b);
       case 'osce_card': return renderOsceCard(b);
       case 'ward_orders': return renderWardOrders(b, chId);
@@ -317,7 +332,7 @@
       b.bullets.forEach(function (li) { html += '<li>' + fmt(li) + '</li>'; });
       html += '</ul>';
     }
-    html += '</div>';
+    html += renderBlockSourceRef(b) + '</div>';
     return html;
   }
 
@@ -330,7 +345,7 @@
         (it.note ? '<div class="v2-stat-note">' + fmt(it.note) + '</div>' : '') +
       '</div>';
     });
-    html += '</div>';
+    html += renderBlockSourceRef(b) + '</div>';
     return html;
   }
 
@@ -342,7 +357,7 @@
         '<span>' + fmt(b.title) + '</span>' +
         '<svg class="v2-acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"></polyline></svg>' +
       '</summary>' +
-      '<div class="v2-accordion-body">' + inner + '</div>' +
+      '<div class="v2-accordion-body">' + inner + renderBlockSourceRef(b) + '</div>' +
     '</details>';
   }
 
@@ -364,16 +379,17 @@
       });
       html += '</tr>';
     });
-    html += '</tbody></table></div></div>';
+    html += '</tbody></table></div>' + renderBlockSourceRef(b) + '</div>';
     return html;
   }
 
   function renderCallout(b) {
-    var icons = { pearl: '💎', exam_trap: '⚠️', red_flag: '🚨', acog_update: '📋' };
+    var icons = { pearl: '💎', exam_trap: '⚠️', red_flag: '🚨', guideline_update: '📋', acog_update: '📋' };
     var icon = icons[b.kind] || '📌';
     return '<div class="v2-callout" data-kind="' + esc(b.kind || 'pearl') + '" ' + blockAttrs(b) + '>' +
       '<div class="v2-callout-title"><span>' + icon + '</span><span>' + fmt(b.title) + '</span></div>' +
       '<div class="v2-callout-body">' + formatCalloutBody(b.body) + '</div>' +
+      renderBlockSourceRef(b) +
     '</div>';
   }
 
@@ -401,7 +417,7 @@
       }
       html += '</div>';
     });
-    html += '</div></div>';
+    html += '</div>' + renderBlockSourceRef(b) + '</div>';
     return html;
   }
 
@@ -425,7 +441,7 @@
         (nd.range ? '<span class="v2-tl-range">' + esc(nd.range) + '</span>' : '') +
       '</button>';
     });
-    html += '</div><div class="v2-tl-panel" role="tabpanel">' + renderTimelinePanelInner(activeNode) + '</div></div>';
+    html += '</div><div class="v2-tl-panel" role="tabpanel">' + renderTimelinePanelInner(activeNode) + '</div>' + renderBlockSourceRef(b) + '</div>';
     return html;
   }
 
@@ -503,7 +519,7 @@
       html += '<div style="margin:0 16px 14px;padding:10px 14px;border-radius:12px;background:var(--state-danger-bg);border:1px solid var(--state-danger-border);font-size:12.5px;color:var(--state-danger);font-weight:700;">' +
         b.redFlags.map(function (rf) { return '<div>🚨 ' + fmt(rf) + '</div>'; }).join('') + '</div>';
     }
-    html += '</div>';
+    html += renderBlockSourceRef(b) + '</div>';
     return html;
   }
 
@@ -536,7 +552,7 @@
         '</div>' +
       '</label>';
     });
-    html += '</div></div>';
+    html += '</div>' + renderBlockSourceRef(b) + '</div>';
     return html;
   }
 
@@ -594,7 +610,7 @@
       html += '</div>';
     }
 
-    html += '</div>';
+    html += renderBlockSourceRef(b) + '</div>';
     return html;
   }
 
@@ -617,6 +633,17 @@
     var isCompleted = Array.isArray(doneList) && doneList.indexOf(state.activeChapterId) !== -1;
     var src = chapter.source || {};
 
+    var rawEdition = (src.edition || '').trim();
+    var isUnknownEdition = /^(unknown|n\/a|none|-|نامشخص)$/i.test(rawEdition);
+    var editionText = (rawEdition && !isUnknownEdition && (!src.textbook || src.textbook.indexOf(rawEdition) === -1)) ? ' — ' + esc(rawEdition) : '';
+    var incompleteHtml = '';
+    if (src.incompleteSource) {
+      var incText = (typeof src.incompleteSource === 'string' && src.incompleteSource.trim())
+        ? src.incompleteSource.trim()
+        : 'منبع اصلی این فصل ناقص بوده است';
+      incompleteHtml = '<div class="v2-incomplete-source-badge">⚠️ ' + esc(incText) + '</div>';
+    }
+
     var html = '<article class="v2-chapter-article" id="' + esc(state.activeChapterId) + '">' +
       '<header class="v2-chapter-hero">' +
         '<nav class="v2-breadcrumb" aria-label="مسیر درس">' +
@@ -632,10 +659,20 @@
         '<h1 class="v2-chapter-title">' + esc(chapter.title) + '</h1>' +
         (chapter.latinTitle ? '<div class="v2-chapter-latin">' + esc(chapter.latinTitle) + '</div>' : '') +
         '<div class="v2-source-strip">' +
-          (src.textbook ? '<div><strong>رفرنس:</strong> ' + esc(src.textbook) + (src.chapterRef ? ' (' + esc(src.chapterRef) + ')' : '') + '</div>' : '') +
+          (src.textbook ? '<div><strong>رفرنس:</strong> ' + esc(src.textbook) + editionText + (src.chapterRef ? ' (' + esc(src.chapterRef) + ')' : '') + '</div>' : '') +
           (src.guideline ? '<div><strong>گایدلاین:</strong> ' + esc(src.guideline) + '</div>' : '') +
+          incompleteHtml +
         '</div>' +
       '</header>';
+
+    if (Array.isArray(chapter.learningObjectives) && chapter.learningObjectives.length > 0) {
+      html += '<section class="v2-objectives-card" aria-label="اهداف یادگیری این فصل">' +
+        '<h2 class="v2-objectives-title">🎯 اهداف یادگیری این فصل</h2>' +
+        '<ul class="v2-objectives-list">' +
+          chapter.learningObjectives.map(function (obj) { return '<li>' + fmt(obj) + '</li>'; }).join('') +
+        '</ul>' +
+      '</section>';
+    }
 
     if (Array.isArray(chapter.cramSummary) && chapter.cramSummary.length > 0) {
       html += '<section class="v2-cram-summary-banner" aria-label="خلاصه شب امتحان">' +

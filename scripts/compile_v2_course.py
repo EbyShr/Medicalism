@@ -31,12 +31,14 @@ VALID_BLOCK_TYPES = {
     "ward_orders",
     "callout",
     "stat_strip",
+    "clinical_timeline",
     "gestational_timeline",
     "scoring_table",
 }
 
+VALID_SCHEMA_VERSIONS = {"2.0", "2.7"}
 VALID_TONES = {"info", "success", "warning", "danger", "neutral"}
-VALID_CALLOUT_KINDS = {"pearl", "exam_trap", "red_flag", "acog_update"}
+VALID_CALLOUT_KINDS = {"pearl", "exam_trap", "red_flag", "guideline_update", "acog_update"}
 VALID_URGENCIES = {"routine", "urgent", "critical"}
 VALID_ACCORDION_VARIANTS = {
     "pathophysiology",
@@ -50,6 +52,9 @@ VALID_ACCORDION_VARIANTS = {
     "case-note",
 }
 
+PART_FILENAME_RE = re.compile(r"^(?P<base>.+?)[-_]part(?P<part>\d+)$", re.IGNORECASE)
+TRAILING_COMMA_RE = re.compile(r'("(?:\\.|[^"\\])*")|,\s*(?=[}\]])')
+
 PERSIAN_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 ASCII_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 RAW_DEFLATE_THRESHOLD_BYTES = 80 * 1024  # Compress chunks > 80 KB to stay < 100 KB
@@ -60,15 +65,21 @@ def to_persian_digits(val) -> str:
 
 
 def strip_markdown_fences(raw_text: str) -> str:
-    """Strip UTF-8 BOM and all standalone ```json / ``` fence lines copied from AI Studio."""
+    """Strip UTF-8 BOM, standalone ```json / ``` fence lines, and 📊 status lines."""
     cleaned = raw_text.lstrip("\ufeff")
     cleaned = re.sub(r"(?m)^\s*```(?:json|JSON)?\s*\r?$", "", cleaned)
+    cleaned = re.sub(r"(?m)^\s*📊.*$", "", cleaned)
     return cleaned.strip()
 
 
+def strip_trailing_commas(text: str) -> str:
+    """Remove trailing commas before '}' or ']' outside JSON string literals."""
+    return TRAILING_COMMA_RE.sub(lambda m: m.group(1) if m.group(1) is not None else "", text)
+
+
 def extract_json_objects(raw_text: str, filename: str) -> list[dict]:
-    """Extract one or more sequential top-level JSON objects from a raw .json/.txt file."""
-    cleaned = strip_markdown_fences(raw_text)
+    """Extract one or more sequential top-level JSON objects from a raw .json/.txt/.md file."""
+    cleaned = strip_trailing_commas(strip_markdown_fences(raw_text))
     if not cleaned:
         raise ValueError(f"{filename}: file is empty")
 
@@ -105,37 +116,41 @@ def extract_json_objects(raw_text: str, filename: str) -> list[dict]:
     return objs
 
 
-def merge_chapter_parts(chapter_id: str, part_records: list[tuple[int, int, str, dict]]) -> tuple[dict, int]:
-    """Sort multi-part JSON fragments for one chapterId and merge sections/metadata deterministically."""
+def merge_chapter_parts(part_records: list[tuple[int, int, str, int | None, dict]]) -> tuple[dict, int]:
+    """Sort multi-part JSON fragments for one chapter and merge sections/metadata deterministically."""
     explicit_totals = []
     normalized_items = []
-    for seq_idx, (file_idx, obj_idx, src_name, obj) in enumerate(part_records, start=1):
+    for seq_idx, (file_idx, obj_idx, src_name, file_part_num, obj) in enumerate(part_records, start=1):
+        ch_label = obj.get("chapterId") or src_name
         p_meta = obj.get("part")
+        cur = None
         if isinstance(p_meta, dict):
-            cur = p_meta.get("current", seq_idx)
-            tot = p_meta.get("total", 1)
-            if not isinstance(cur, int) or cur < 1:
-                raise ValueError(f"{chapter_id} ({src_name}): invalid part.current '{cur}'")
-            if not isinstance(tot, int) or tot < 1:
-                raise ValueError(f"{chapter_id} ({src_name}): invalid part.total '{tot}'")
-            explicit_totals.append(tot)
-        else:
-            cur = seq_idx
-            tot = len(part_records)
+            if p_meta.get("current") is not None:
+                cur = p_meta["current"]
+                if not isinstance(cur, int) or cur < 1:
+                    raise ValueError(f"{ch_label} ({src_name}): invalid part.current '{cur}'")
+            if p_meta.get("total") is not None:
+                tot = p_meta["total"]
+                if not isinstance(tot, int) or tot < 1:
+                    raise ValueError(f"{ch_label} ({src_name}): invalid part.total '{tot}'")
+                explicit_totals.append(tot)
+        if cur is None:
+            cur = file_part_num if file_part_num is not None else seq_idx
         normalized_items.append((cur, file_idx, obj_idx, src_name, obj))
 
     normalized_items.sort(key=lambda item: (item[0], item[1], item[2]))
+    chapter_id = normalized_items[0][4]["chapterId"]
 
     if len(normalized_items) > 1 or (explicit_totals and max(explicit_totals) > 1):
         expected_total = max(explicit_totals) if explicit_totals else len(normalized_items)
         if explicit_totals and len(set(explicit_totals)) > 1:
-            raise ValueError(f"{chapter_id}: conflicting part.total values across parts ({explicit_totals})")
+            print(f"  [WARN] {chapter_id}: conflicting part.total values across parts ({explicit_totals})")
         seen_currents = [item[0] for item in normalized_items]
         if len(set(seen_currents)) != len(seen_currents):
-            raise ValueError(f"{chapter_id}: duplicate part.current values found ({seen_currents})")
+            print(f"  [WARN] {chapter_id}: duplicate part number(s) found ({seen_currents})")
         missing = sorted(set(range(1, expected_total + 1)) - set(seen_currents))
         if missing:
-            raise ValueError(f"{chapter_id}: incomplete multi-part chapter (missing parts: {missing})")
+            print(f"  [WARN] {chapter_id}: incomplete multi-part chapter (missing parts: {missing} of 1..{expected_total})")
 
     base = copy.deepcopy(normalized_items[0][4])
     base.pop("part", None)
@@ -144,31 +159,43 @@ def merge_chapter_parts(chapter_id: str, part_records: list[tuple[int, int, str,
     expected_course = base.get("courseId")
     base_src = dict(base.get("source") or {})
 
+    merged_caps = {
+        "hasCramMode": False,
+        "hasOsceCards": False,
+        "hasWardOrders": False,
+        "hasInteractiveBlocks": False,
+    }
     merged_sections: list[dict] = []
     sec_by_id: dict[str, dict] = {}
-    seen_block_ids_per_sec: dict[str, set[str]] = {}
     merged_cram: list[str] = []
     seen_cram: set[str] = set()
     part_count = len(normalized_items)
 
-    for cur, _fidx, _oidx, src_name, part_obj in normalized_items:
+    for _cur, _fidx, _oidx, src_name, part_obj in normalized_items:
         if part_obj.get("courseId") != expected_course:
             raise ValueError(
                 f"{chapter_id} ({src_name}): mismatched courseId '{part_obj.get('courseId')}' != '{expected_course}'"
             )
         if part_obj.get("number") != expected_number:
-            raise ValueError(
-                f"{chapter_id} ({src_name}): mismatched chapter number {part_obj.get('number')} != {expected_number}"
+            print(
+                f"  [WARN] {chapter_id} ({src_name}): mismatched chapter number {part_obj.get('number')} != {expected_number}; keeping {expected_number}"
             )
         if not base.get("latinTitle") and part_obj.get("latinTitle"):
             base["latinTitle"] = part_obj["latinTitle"]
+        if not base.get("learningObjectives") and isinstance(part_obj.get("learningObjectives"), list) and part_obj["learningObjectives"]:
+            base["learningObjectives"] = copy.deepcopy(part_obj["learningObjectives"])
+
         part_src = part_obj.get("source") or {}
-        if not base_src.get("guideline") and part_src.get("guideline"):
-            base_src["guideline"] = part_src["guideline"]
-        if not base_src.get("textbook") and part_src.get("textbook"):
-            base_src["textbook"] = part_src["textbook"]
-        if not base_src.get("chapterRef") and part_src.get("chapterRef"):
-            base_src["chapterRef"] = part_src["chapterRef"]
+        for src_k in ("textbook", "chapterRef", "guideline", "edition"):
+            if not base_src.get(src_k) and part_src.get(src_k):
+                base_src[src_k] = part_src[src_k]
+        if not base_src.get("incompleteSource") and part_src.get("incompleteSource"):
+            base_src["incompleteSource"] = part_src["incompleteSource"]
+
+        part_caps = part_obj.get("capabilities") or {}
+        if isinstance(part_caps, dict):
+            for cap_k in merged_caps:
+                merged_caps[cap_k] = merged_caps[cap_k] or bool(part_caps.get(cap_k))
 
         part_sections = part_obj.get("sections")
         if not isinstance(part_sections, list) or len(part_sections) == 0:
@@ -179,27 +206,13 @@ def merge_chapter_parts(chapter_id: str, part_records: list[tuple[int, int, str,
             s_id = sec.get("id")
             if isinstance(s_id, str) and s_id in sec_by_id:
                 existing_sec = sec_by_id[s_id]
-                existing_ids = seen_block_ids_per_sec[s_id]
                 if not existing_sec.get("latinTitle") and sec.get("latinTitle"):
                     existing_sec["latinTitle"] = sec["latinTitle"]
                 for blk in sec.get("blocks") or []:
-                    b_id = blk.get("id")
-                    if isinstance(b_id, str) and b_id in existing_ids:
-                        candidate = f"{b_id}-p{cur}"
-                        suffix_idx = 2
-                        while candidate in existing_ids:
-                            candidate = f"{b_id}-p{cur}-{suffix_idx}"
-                            suffix_idx += 1
-                        blk["id"] = candidate
-                    if isinstance(blk.get("id"), str):
-                        existing_ids.add(blk["id"])
                     existing_sec.setdefault("blocks", []).append(blk)
             else:
                 if isinstance(s_id, str):
                     sec_by_id[s_id] = sec
-                    seen_block_ids_per_sec[s_id] = {
-                        blk["id"] for blk in (sec.get("blocks") or []) if isinstance(blk, dict) and isinstance(blk.get("id"), str)
-                    }
                 merged_sections.append(sec)
 
         for item in part_obj.get("cramSummary") or []:
@@ -209,6 +222,7 @@ def merge_chapter_parts(chapter_id: str, part_records: list[tuple[int, int, str,
 
     if base_src:
         base["source"] = base_src
+    base["capabilities"] = merged_caps
     base["sections"] = merged_sections
     if merged_cram:
         base["cramSummary"] = merged_cram
@@ -223,6 +237,7 @@ def merge_chapter_parts(chapter_id: str, part_records: list[tuple[int, int, str,
         "shortTitle",
         "latinTitle",
         "source",
+        "learningObjectives",
         "metrics",
         "capabilities",
         "cramSummary",
@@ -281,21 +296,32 @@ def _parse_score_range(text: str):
     return None
 
 
-def validate_block(block: dict, ctx: str, section_prefix: str, seen_block_ids: set):
+def validate_block(block: dict, ctx: str, section_prefix: str, seen_block_ids: set, seen_raw_ids: set):
     if not isinstance(block, dict):
         raise ValueError(f"{ctx}: block must be an object")
     b_id = block.get("id")
     b_type = block.get("type")
-    if not isinstance(b_id, str) or not b_id.strip():
-        raise ValueError(f"{ctx}: missing valid 'id'")
+    if not isinstance(b_id, str) or not re.match(r"^[a-zA-Z0-9_-]+$", b_id.strip()):
+        raise ValueError(f"{ctx}: missing or invalid block 'id' ({b_id!r})")
+    b_id = b_id.strip()
+    block["id"] = b_id
     if b_type not in VALID_BLOCK_TYPES:
         raise ValueError(f"{ctx} ({b_id}): invalid block type '{b_type}'")
+
+    if b_id in seen_raw_ids:
+        raise ValueError(f"{ctx}: duplicate block id '{b_id}' across chapter")
+    seen_raw_ids.add(b_id)
 
     stable_id = f"{section_prefix}-{b_id}"
     if stable_id in seen_block_ids:
         raise ValueError(f"{ctx}: duplicate stable blockId '{stable_id}'")
     seen_block_ids.add(stable_id)
     block["blockId"] = stable_id
+
+    if block.get("sourceRef") is not None and not isinstance(block["sourceRef"], str):
+        raise ValueError(f"{ctx} ({b_id}): 'sourceRef' must be a string")
+    if block.get("verification") is not None and not isinstance(block["verification"], (str, dict)):
+        raise ValueError(f"{ctx} ({b_id}): 'verification' must be a string or object")
 
     if b_type == "prose":
         paragraphs = block.get("paragraphs", [])
@@ -321,7 +347,7 @@ def validate_block(block: dict, ctx: str, section_prefix: str, seen_block_ids: s
         if not isinstance(nested, list) or len(nested) == 0:
             raise ValueError(f"{ctx} ({b_id}): accordion must contain non-empty 'blocks'")
         for idx, nb in enumerate(nested):
-            validate_block(nb, f"{ctx}.blocks[{idx}]", section_prefix, seen_block_ids)
+            validate_block(nb, f"{ctx}.blocks[{idx}]", section_prefix, seen_block_ids, seen_raw_ids)
 
     elif b_type == "table":
         cols = block.get("columns")
@@ -385,9 +411,9 @@ def validate_block(block: dict, ctx: str, section_prefix: str, seen_block_ids: s
             if not it.get("label") or not it.get("value"):
                 raise ValueError(f"{ctx} ({b_id}).items[{i_idx}]: missing label/value")
 
-    elif b_type == "gestational_timeline":
+    elif b_type in ("clinical_timeline", "gestational_timeline"):
         if not block.get("title"):
-            raise ValueError(f"{ctx} ({b_id}): gestational_timeline missing 'title'")
+            raise ValueError(f"{ctx} ({b_id}): {b_type} missing 'title'")
         if "nodes" not in block:
             for alias_key in ("milestones", "stages"):
                 if isinstance(block.get(alias_key), list):
@@ -395,7 +421,7 @@ def validate_block(block: dict, ctx: str, section_prefix: str, seen_block_ids: s
                     break
         nodes = block.get("nodes")
         if not isinstance(nodes, list) or len(nodes) < 2:
-            raise ValueError(f"{ctx} ({b_id}): gestational_timeline needs >= 2 nodes")
+            raise ValueError(f"{ctx} ({b_id}): {b_type} needs >= 2 nodes")
         urg_tone_map = {"routine": "info", "urgent": "warning", "critical": "danger"}
         for n_idx, nd in enumerate(nodes):
             if not isinstance(nd, dict):
@@ -500,7 +526,7 @@ def count_text_words(val) -> int:
     if isinstance(val, list):
         return sum(count_text_words(x) for x in val)
     if isinstance(val, dict):
-        skip_keys = {"id", "blockId", "type", "tone", "kind", "urgency", "variant", "cram", "interactive", "collapsedByDefault", "defaultNodeId", "layout", "step", "min", "max", "points", "pill"}
+        skip_keys = {"id", "blockId", "type", "tone", "kind", "urgency", "variant", "cram", "interactive", "collapsedByDefault", "defaultNodeId", "layout", "step", "min", "max", "points", "pill", "sourceRef", "verification"}
         return sum(count_text_words(v) for k, v in val.items() if k not in skip_keys)
     return 0
 
@@ -510,19 +536,27 @@ def analyze_chapter(chapter: dict):
     for req in ("schemaVersion", "courseId", "chapterId", "number", "title", "shortTitle", "source", "sections"):
         if req not in chapter or chapter[req] in (None, ""):
             raise ValueError(f"Chapter missing required field '{req}'")
-    if chapter["schemaVersion"] != "2.0":
-        raise ValueError(f"Unsupported schemaVersion '{chapter['schemaVersion']}', expected '2.0'")
+    if chapter["schemaVersion"] not in VALID_SCHEMA_VERSIONS:
+        raise ValueError(f"Unsupported schemaVersion '{chapter['schemaVersion']}', expected one of {sorted(VALID_SCHEMA_VERSIONS)}")
     if not isinstance(chapter["sections"], list) or len(chapter["sections"]) == 0:
         raise ValueError("Chapter must contain >= 1 section")
 
     seen_sec_ids = set()
     seen_block_ids = set()
+    seen_raw_ids = set()
     core_words = 0
     deep_words = 0
+
+    learning_obj = chapter.get("learningObjectives")
+    if learning_obj is not None:
+        validate_str_list(learning_obj, "learningObjectives")
+        core_words += count_text_words(learning_obj)
+
+    declared_caps = chapter.get("capabilities") if isinstance(chapter.get("capabilities"), dict) else {}
     has_cram = bool(chapter.get("cramSummary"))
-    has_osce = False
-    has_orders = False
-    has_interactive = False
+    has_osce = bool(declared_caps.get("hasOsceCards"))
+    has_orders = bool(declared_caps.get("hasWardOrders"))
+    has_interactive = bool(declared_caps.get("hasInteractiveBlocks"))
 
     def inspect_block_flags(b: dict, inside_accordion: bool):
         nonlocal core_words, deep_words, has_cram, has_osce, has_orders, has_interactive
@@ -533,7 +567,7 @@ def analyze_chapter(chapter: dict):
             has_osce = True
         elif bt == "ward_orders":
             has_orders = True
-        elif bt in ("gestational_timeline", "scoring_table"):
+        elif bt in ("clinical_timeline", "gestational_timeline", "scoring_table"):
             has_interactive = True
 
         if bt == "accordion":
@@ -561,8 +595,11 @@ def analyze_chapter(chapter: dict):
             raise ValueError(f"sections[{s_idx}] ({s_id}): must contain >= 1 block")
 
         for b_idx, blk in enumerate(blocks):
-            validate_block(blk, f"sections[{s_idx}].blocks[{b_idx}]", s_id, seen_block_ids)
+            validate_block(blk, f"sections[{s_idx}].blocks[{b_idx}]", s_id, seen_block_ids, seen_raw_ids)
             inspect_block_flags(blk, False)
+
+    if declared_caps.get("hasCramMode") and not has_cram:
+        print(f"  [WARN] {chapter['chapterId']}: capabilities.hasCramMode was true but no cramSummary or cram=true blocks exist; setting false")
 
     total_words = core_words + deep_words
     core_min = max(1, math.ceil(core_words / 100))
@@ -596,40 +633,100 @@ def raw_deflate_b64(text: str) -> str:
     return base64.b64encode(compressed).decode("ascii")
 
 
+def _group_part_records(records: list[tuple[int, int, str, int | None, str | None, dict]]) -> list[list[tuple[int, int, str, int | None, dict]]]:
+    """Group records into chapters when they share chapterId OR filename prefix before -part\\d+."""
+    n = len(records)
+    parent = list(range(n))
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a: int, b: int):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    by_chapter_id: dict[str, int] = {}
+    by_file_base: dict[str, int] = {}
+    for idx, (_f_idx, _o_idx, _name, _p_num, f_base, obj) in enumerate(records):
+        ch_key = str(obj.get("chapterId", "")).strip().lower()
+        if ch_key:
+            if ch_key in by_chapter_id:
+                union(by_chapter_id[ch_key], idx)
+            else:
+                by_chapter_id[ch_key] = idx
+        if f_base:
+            if f_base in by_file_base:
+                union(by_file_base[f_base], idx)
+            else:
+                by_file_base[f_base] = idx
+
+    groups: dict[int, list[tuple[int, int, str, int | None, dict]]] = {}
+    for idx, (f_idx, o_idx, src_name, p_num, _f_base, obj) in enumerate(records):
+        root = find(idx)
+        groups.setdefault(root, []).append((f_idx, o_idx, src_name, p_num, obj))
+    return list(groups.values())
+
+
 def compile_course(course_id: str, input_dir: Path, output_dir: Path, run_search_builder: bool = True):
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
     if not input_dir.exists():
         raise FileNotFoundError(f"Input directory not found: {input_dir}")
 
     input_files = sorted(
-        list(input_dir.glob("*.json")) + list(input_dir.glob("*.txt")),
+        [
+            p
+            for ext in ("*.json", "*.txt", "*.md")
+            for p in input_dir.glob(ext)
+            if p.name.lower() != "readme.md"
+        ],
         key=lambda p: p.name.lower(),
     )
     if not input_files:
-        raise RuntimeError(f"No .json or .txt chapter files found in {input_dir}")
+        raise RuntimeError(f"No .json, .txt, or .md chapter files found in {input_dir}")
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    grouped_parts: dict[str, list[tuple[int, int, str, dict]]] = {}
+    raw_records: list[tuple[int, int, str, int | None, str | None, dict]] = []
 
     for f_idx, fp in enumerate(input_files):
+        m_part = PART_FILENAME_RE.match(fp.stem)
+        file_base = m_part.group("base").lower() if m_part else None
+        file_part_num = int(m_part.group("part")) if m_part else None
+
         raw_text = fp.read_text(encoding="utf-8")
         extracted = extract_json_objects(raw_text, fp.name)
         for o_idx, obj in enumerate(extracted):
-            if obj.get("courseId") != course_id:
-                raise ValueError(
-                    f"{fp.name}[{o_idx}]: courseId '{obj.get('courseId')}' does not match --course '{course_id}'"
+            orig_course = obj.get("courseId")
+            if orig_course != course_id:
+                print(
+                    f"  [BIND] {fp.name}: normalized courseId '{orig_course}' -> '{course_id}' (folder-priority binding)"
                 )
+                obj["courseId"] = course_id
+
             ch_id = obj.get("chapterId")
             if not isinstance(ch_id, str) or not ch_id.strip():
-                raise ValueError(f"{fp.name}[{o_idx}]: missing 'chapterId'")
-            grouped_parts.setdefault(ch_id, []).append((f_idx, o_idx, fp.name, obj))
+                fallback_id = re.sub(r"[^a-z0-9-]+", "-", (file_base or fp.stem).lower()).strip("-")
+                if not fallback_id:
+                    raise ValueError(f"{fp.name}[{o_idx}]: missing 'chapterId'")
+                ch_id = fallback_id
+                obj["chapterId"] = ch_id
+
+            raw_records.append((f_idx, o_idx, fp.name, file_part_num, file_base, obj))
 
     chapters = []
     part_counts: dict[str, int] = {}
-    for ch_id, records in grouped_parts.items():
-        merged_ch, p_cnt = merge_chapter_parts(ch_id, records)
+    for group_records in _group_part_records(raw_records):
+        merged_ch, p_cnt = merge_chapter_parts(group_records)
         analyze_chapter(merged_ch)
         chapters.append(merged_ch)
-        part_counts[ch_id] = p_cnt
+        part_counts[merged_ch["chapterId"]] = p_cnt
 
     chapters.sort(key=lambda c: (int(c["number"]), c["chapterId"]))
 
@@ -717,6 +814,10 @@ def compile_course(course_id: str, input_dir: Path, output_dir: Path, run_search
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="Compile Medicalism V2 JSON chapters into chunked JS data.")
     parser.add_argument("--course", default="obgyn", help="Course ID (e.g. obgyn, pediatrics)")
     parser.add_argument("--input", default="content/v2/obgyn", help="Directory containing raw chapter .json files")

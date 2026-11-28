@@ -27,7 +27,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
 
-  <link rel="stylesheet" href="./css/portal.css?v=20261121">
+  <link rel="stylesheet" href="./css/portal.css?v=20261129b">
   <link rel="stylesheet" href="./css/design-system-v2.css?v=20261121d">
 </head>
 <body class="portal-page">
@@ -70,6 +70,18 @@
                 <div style="flex:1;">
                   <div class="dropdown-course-title">زنان و زایمان (بکمن و لینگ ویرایش ۹)</div>
                   <div class="dropdown-course-meta">موتور V2 نیتیو • آماده برای ۵۰ فصل بالینی</div>
+                </div>
+              </div>
+            </a>
+
+            <a href="./demography.html" class="dropdown-course-card">
+              <div class="dropdown-course-header">
+                <div class="dropdown-course-icon-active" style="background:rgba(217,119,6,0.14);color:#d97706;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                </div>
+                <div style="flex:1;">
+                  <div class="dropdown-course-title">اصول جمعیت‌شناسی</div>
+                  <div class="dropdown-course-meta">موتور V2 نیتیو • پزشکی اجتماعی و سلامت جمعیت</div>
                 </div>
               </div>
             </a>
@@ -243,6 +255,36 @@
         <div class="bento-card-footer">
           <a href="./obgyn.html" class="bento-cta-btn" style="background:linear-gradient(135deg,#0d9488,#0284c7);color:#fff;">
             <span>ورود به درسنامه زنان و زایمان</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Card 2: Demography (V2 Native Engine) -->
+      <article class="bento-card" data-module="demography" style="border-color:rgba(217,119,6,0.32);">
+        <div>
+          <div class="bento-card-header">
+            <div class="bento-icon-wrapper" style="background:rgba(217,119,6,0.12);color:#d97706;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            </div>
+            <span class="bento-badge" style="color:#d97706;background:rgba(217,119,6,0.1);border-color:rgba(217,119,6,0.28);">موتور نیتیو V2 • پزشکی اجتماعی</span>
+          </div>
+          <div class="bento-card-body">
+            <h3 class="bento-card-title">اصول جمعیت‌شناسی و سلامت جمعیت</h3>
+            <p class="bento-card-text">
+              معماری بومی Medicalism V2 ویژه مباحث جمعیت‌شناسی پزشکی و پزشکی اجتماعی؛ شامل سلامت سالمندان، گذار جمعیت‌شناختی، سطوح چهارگانه پیشگیری، مراقبت‌های ادغام‌یافته کشوری و مرور شب امتحان.
+            </p>
+            <div class="bento-tags-list">
+              <span class="bento-tag">سلامت سالمندان</span>
+              <span class="bento-tag">شاخص‌های جمعیتی</span>
+              <span class="bento-tag">مراقبت‌های ادغام‌یافته</span>
+              <span class="bento-tag">مرور سریع هوشمند</span>
+            </div>
+          </div>
+        </div>
+        <div class="bento-card-footer">
+          <a href="./demography.html" class="bento-cta-btn" style="background:linear-gradient(135deg,#d97706,#ea580c);color:#fff;">
+            <span>ورود به درسنامه جمعیت‌شناسی</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
           </a>
         </div>
@@ -430,7 +472,7 @@
         if (searchIndexLoading) return;
         searchIndexLoading = true;
         var s = document.createElement('script');
-        s.src = './js/data/global-search-index.js?v=20261121';
+        s.src = './js/data/global-search-index.js?v=20261129e';
         s.async = true;
         s.onload = function () {
           chapters = Array.isArray(window.GLOBAL_SEARCH_INDEX) ? window.GLOBAL_SEARCH_INDEX : [];
