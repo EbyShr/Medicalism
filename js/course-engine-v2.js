@@ -655,6 +655,7 @@
           '<span class="v2-pill v2-pill-teal">فصل ' + toFa(chapter.number) + '</span>' +
           '<span class="v2-pill">⏱️ ' + esc((chapter.metrics && chapter.metrics.estimatedReadTime) || '') + '</span>' +
           '<span class="v2-pill">' + toFa((chapter.sections || []).length) + ' بخش بالینی</span>' +
+          '<button type="button" class="v2-pill v2-hero-export-btn" data-v2-export-chapter title="دانلود آفلاین این فصل (HTML با هایلایت و دستخط)" aria-label="دانلود آفلاین این فصل" style="margin-inline-start:auto;cursor:pointer;">📥 دانلود آفلاین</button>' +
         '</div>' +
         '<h1 class="v2-chapter-title">' + esc(chapter.title) + '</h1>' +
         (chapter.latinTitle ? '<div class="v2-chapter-latin">' + esc(chapter.latinTitle) + '</div>' : '') +
@@ -1525,6 +1526,10 @@
   window.CourseEngineV2 = {
     openChapter: openChapter,
     setCramMode: setCramMode,
+    getActiveChapter: function () { return state.activeChapter; },
+    getActiveChapterId: function () { return state.activeChapterId; },
+    renderTimelinePanelHtml: renderTimelinePanelInner,
+    formatInline: fmt,
     createHighlightFromRange: createHighlightFromRange,
     deleteHighlightMark: deleteHighlightMark,
     recolorHighlightMark: recolorHighlightMark,

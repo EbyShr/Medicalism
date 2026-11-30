@@ -305,6 +305,7 @@
     if (persist) showToast(on ? '✍️ آزمایشگاه قلم و دستخط فعال شد' : 'آزمایشگاه قلم غیرفعال شد');
     return on;
   }
+  function triggerChapterExport(){var e=window.MedicalismChapterExporter;if(e)return e.exportCurrentChapterAsHTML();loadLazyScript('v2-chapter-exporter-js','./js/chapter-exporter.js?v=20261130e',function(){if(window.MedicalismChapterExporter)window.MedicalismChapterExporter.exportCurrentChapterAsHTML();});}
 
   /* ========================================================================
    * 3. LOCAL BACKUP / RESTORE & CLOUD SYNC HOOK (window.MedicalismSync)
@@ -570,103 +571,22 @@
     var hasFocusToggle = Boolean(document.querySelector('.app-sidebar, .v2-sidebar'));
     var hasBookmarks = Boolean(document.getElementById('bookmarksToggleBtn'));
     var hasHighlights = Boolean(document.getElementById('highlightsToggleBtn'));
+    var hasReading = Boolean(getReadingEl());
 
-    return '' +
-      '<div class="v2-settings-sheet" role="document">' +
-        '<div class="v2-settings-header">' +
-          '<div class="v2-settings-title-wrap">' +
-            '<div class="v2-settings-icon-box" aria-hidden="true"><span>⚙️</span></div>' +
-            '<div>' +
-              '<h2 class="v2-settings-title">تنظیمات و پروفایل مطالعه</h2>' +
-              '<div class="v2-settings-subtitle">ذخیره خودکار در مرورگر • همگام‌سازی سراسری</div>' +
-            '</div>' +
-          '</div>' +
-          '<button type="button" class="v2-settings-close" id="v2SettingsCloseBtn" aria-label="بستن تنظیمات" autofocus>' +
-            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>' +
-          '</button>' +
-        '</div>' +
-
-        '<div class="v2-settings-body">' +
-          /* 1. Theme Selector */
-          '<section class="v2-settings-section" aria-label="تم نمایش">' +
-            '<div class="v2-settings-section-label"><span>حالت نمایش و رنگ‌بندی</span><span id="v2ThemeActiveLabel">روشن</span></div>' +
-            '<div class="v2-segmented-group" role="group" aria-label="انتخاب تم">' +
-              '<button type="button" class="v2-seg-btn" data-v2-theme="light">☀️ روشن</button>' +
-              '<button type="button" class="v2-seg-btn" data-v2-theme="dark">🌙 تاریک</button>' +
-              '<button type="button" class="v2-seg-btn" data-v2-theme="system">🖥️ سیستم</button>' +
-            '</div>' +
-          '</section>' +
-
-          /* 2. Typography & Zoom */
-          '<section class="v2-settings-section" aria-label="تایپوگرافی">' +
-            '<div class="v2-settings-section-label"><span>قلم مطالعه (تایپوگرافی)</span><span>بهینه برای RTL</span></div>' +
-            '<div class="v2-segmented-group v2-segmented-group--2col" role="group" aria-label="انتخاب فونت">' +
-              '<button type="button" class="v2-seg-btn" data-v2-font="vazirmatn">وزیرمتن</button>' +
-              '<button type="button" class="v2-seg-btn" data-v2-font="googlesans">گوگل سنس (Google Sans)</button>' +
-              '<button type="button" class="v2-seg-btn" data-v2-font="sahel">ساحل</button>' +
-              '<button type="button" class="v2-seg-btn" data-v2-font="shabnam">شبنم</button>' +
-            '</div>' +
-
-            '<div class="v2-settings-section-label" style="margin-top: 4px;"><span>اندازه متن (بزرگ‌نمایی پیوسته)</span><span class="v2-zoom-readout" id="v2ZoomReadout" title="کلیک برای بازنشانی ۱۰۰٪">100%</span></div>' +
-            '<div class="v2-zoom-row">' +
-              '<button type="button" class="v2-zoom-step-btn" id="v2ZoomOutBtn" aria-label="کوچک‌تر کردن متن">A−</button>' +
-              '<input type="range" class="v2-zoom-slider" id="v2ZoomSlider" min="80" max="140" step="5" value="100" aria-label="اسلایدر اندازه فونت">' +
-              '<button type="button" class="v2-zoom-step-btn" id="v2ZoomInBtn" aria-label="بزرگ‌تر کردن متن">A+</button>' +
-            '</div>' +
-          '</section>' +
-
-          /* 3. Reading Comfort & Study Shortcuts */
-          '<section class="v2-settings-section" aria-label="آسایش مطالعه">' +
-            '<div class="v2-settings-section-label"><span>آسایش مطالعه و ابزارها</span></div>' +
-            (hasFocusToggle ? (
-              '<div class="v2-toggle-row">' +
-                '<div><div class="v2-toggle-label">حالت تمرکز (بدون حاشیه)</div><div class="v2-toggle-hint">پنهان‌سازی نوار فهرست کناری</div></div>' +
-                '<button type="button" class="v2-switch" id="v2FocusSwitch" role="switch" aria-checked="false" aria-label="حالت تمرکز"></button>' +
-              '</div>'
-            ) : '') +
-            '<div class="v2-toggle-row">' +
-              '<div><div class="v2-toggle-label">کاهش انیمیشن‌ها</div><div class="v2-toggle-hint">پاسخ‌دهی فوری و صرفه‌جویی در باتری</div></div>' +
-              '<button type="button" class="v2-switch" id="v2MotionSwitch" role="switch" aria-checked="false" aria-label="کاهش انیمیشن"></button>' +
-            '</div>' +
-            ((hasBookmarks || hasHighlights) ? (
-              '<div class="v2-study-stats-grid">' +
-                (hasHighlights ? '<button type="button" class="v2-study-stat-btn" id="v2OpenHighlightsBtn"><span>🖍️ هایلایت‌ها</span><span class="v2-study-stat-count" id="v2DrawerHlCount">۰</span></button>' : '') +
-                (hasBookmarks ? '<button type="button" class="v2-study-stat-btn" id="v2OpenBookmarksBtn"><span>🔖 نشانک‌ها</span><span class="v2-study-stat-count" id="v2DrawerBmCount">۰</span></button>' : '') +
-              '</div>'
-            ) : '') +
-          '</section>' +
-
-          '<section class="v2-settings-section" aria-label="آزمایشگاه امکانات">' +
-            '<div class="v2-settings-section-label"><span>🧪 آزمایشگاه امکانات (Labs)</span></div>' +
-            '<div class="v2-toggle-row"><div><div class="v2-toggle-label">🧪 حالت ماژیک مستقیم (حذف منوی پیشفرض مرورگر — آزمایشی)</div><div class="v2-toggle-hint">جلوگیری کامل از باز شدن منوی کپی/جستجوی اندروید، آیفون و ویندوز هنگام هایلایت کردن</div></div><button type="button" class="v2-switch" id="v2BrushModeSwitch" role="switch" aria-checked="false" aria-label="حالت ماژیک مستقیم"></button></div>' +
-            '<div class="v2-toggle-row"><div><div class="v2-toggle-label">✍️ قلم و دستخط آزمایشی (GoodNotes Ink Labs)</div><div class="v2-toggle-hint">حاشیه‌نویسی مستقیم روی کارت‌ها و برگه نقطه‌ای چسبان با پشتیبانی از قلم تبلت</div></div><button type="button" class="v2-switch" id="v2InkLabsSwitch" role="switch" aria-checked="false" aria-label="قلم و دستخط آزمایشی"></button></div>' +
-          '</section>' +
-
-          /* 4. Profile Backup / Restore + Cloud Hook */
-          '<section class="v2-settings-section" aria-label="پشتیبان‌گیری پروفایل">' +
-            '<div class="v2-settings-section-label"><span>پشتیبان‌گیری و انتقال پروفایل</span><span id="v2BackupCountTag">—</span></div>' +
-            '<div style="font-size: 11.5px; color: var(--text-muted); line-height: 1.6;">' +
-              'تمامی هایلایت‌ها، نشانک‌ها، فصول مطالعه‌شده، کارنامه آزمون‌ها و جلسات PMP در یک فایل JSON ذخیره و قابل بازیابی هستند.' +
-            '</div>' +
-            '<div class="v2-import-mode-row">' +
-              '<label for="v2ImportModeSelect">روش بازیابی فایل:</label>' +
-              '<select id="v2ImportModeSelect" class="v2-import-mode-select">' +
-                '<option value="merge">ادغام امن با داده‌های فعلی (پیشنهادی)</option>' +
-                '<option value="replace">جایگزینی کامل پروفایل</option>' +
-              '</select>' +
-            '</div>' +
-            '<div class="v2-backup-actions">' +
-              '<button type="button" class="v2-btn-primary" id="v2ExportProfileBtn">⬇️ دریافت بکاپ (.json)</button>' +
-              '<button type="button" class="v2-btn-outline" id="v2ImportProfileBtn">⬆️ بازیابی بکاپ</button>' +
-              '<input type="file" id="v2ImportProfileFile" accept=".json,application/json" style="display: none;">' +
-            '</div>' +
-            '<div class="v2-cloud-sync-pill">' +
-              '<span><span class="v2-cloud-dot"></span>همگام‌سازی محلی (آفلاین) فعال</span>' +
-              '<span style="font-size: 10.5px; opacity: 0.85;">Cloud Sync (به‌زودی)</span>' +
-            '</div>' +
-          '</section>' +
-        '</div>' +
-      '</div>';
+    return '<div class="v2-settings-sheet" role="document"><div class="v2-settings-header"><div class="v2-settings-title-wrap"><div class="v2-settings-icon-box" aria-hidden="true"><span>⚙️</span></div><div><h2 class="v2-settings-title">تنظیمات و پروفایل مطالعه</h2><div class="v2-settings-subtitle">ذخیره خودکار در مرورگر • همگام‌سازی سراسری</div></div></div><button type="button" class="v2-settings-close" id="v2SettingsCloseBtn" aria-label="بستن تنظیمات" autofocus><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></div><div class="v2-settings-body">' +
+      /* 1. Theme Selector */
+      '<section class="v2-settings-section" aria-label="تم نمایش"><div class="v2-settings-section-label"><span>حالت نمایش و رنگ‌بندی</span><span id="v2ThemeActiveLabel">روشن</span></div><div class="v2-segmented-group" role="group" aria-label="انتخاب تم"><button type="button" class="v2-seg-btn" data-v2-theme="light">☀️ روشن</button><button type="button" class="v2-seg-btn" data-v2-theme="dark">🌙 تاریک</button><button type="button" class="v2-seg-btn" data-v2-theme="system">🖥️ سیستم</button></div></section>' +
+      /* 2. Typography & Zoom */
+      '<section class="v2-settings-section" aria-label="تایپوگرافی"><div class="v2-settings-section-label"><span>قلم مطالعه (تایپوگرافی)</span><span>بهینه برای RTL</span></div><div class="v2-segmented-group v2-segmented-group--2col" role="group" aria-label="انتخاب فونت"><button type="button" class="v2-seg-btn" data-v2-font="vazirmatn">وزیرمتن</button><button type="button" class="v2-seg-btn" data-v2-font="googlesans">گوگل سنس (Google Sans)</button><button type="button" class="v2-seg-btn" data-v2-font="sahel">ساحل</button><button type="button" class="v2-seg-btn" data-v2-font="shabnam">شبنم</button></div><div class="v2-settings-section-label" style="margin-top: 4px;"><span>اندازه متن (بزرگ‌نمایی پیوسته)</span><span class="v2-zoom-readout" id="v2ZoomReadout" title="کلیک برای بازنشانی ۱۰۰٪">100%</span></div><div class="v2-zoom-row"><button type="button" class="v2-zoom-step-btn" id="v2ZoomOutBtn" aria-label="کوچک‌تر کردن متن">A−</button><input type="range" class="v2-zoom-slider" id="v2ZoomSlider" min="80" max="140" step="5" value="100" aria-label="اسلایدر اندازه فونت"><button type="button" class="v2-zoom-step-btn" id="v2ZoomInBtn" aria-label="بزرگ‌تر کردن متن">A+</button></div></section>' +
+      /* 3. Reading Comfort & Study Shortcuts */
+      '<section class="v2-settings-section" aria-label="آسایش مطالعه"><div class="v2-settings-section-label"><span>آسایش مطالعه و ابزارها</span></div>' +
+      (hasFocusToggle ? '<div class="v2-toggle-row"><div><div class="v2-toggle-label">حالت تمرکز (بدون حاشیه)</div><div class="v2-toggle-hint">پنهان‌سازی نوار فهرست کناری</div></div><button type="button" class="v2-switch" id="v2FocusSwitch" role="switch" aria-checked="false" aria-label="حالت تمرکز"></button></div>' : '') +
+      '<div class="v2-toggle-row"><div><div class="v2-toggle-label">کاهش انیمیشن‌ها</div><div class="v2-toggle-hint">پاسخ‌دهی فوری و صرفه‌جویی در باتری</div></div><button type="button" class="v2-switch" id="v2MotionSwitch" role="switch" aria-checked="false" aria-label="کاهش انیمیشن"></button></div>' +
+      ((hasBookmarks || hasHighlights || hasReading) ? '<div class="v2-settings-section-label" style="margin-top:4px;"><span>ابزارهای مطالعه من</span></div>' + ((hasBookmarks || hasHighlights) ? '<div class="v2-study-stats-grid">' + (hasHighlights ? '<button type="button" class="v2-study-stat-btn" id="v2OpenHighlightsBtn"><span>🖍️ هایلایت‌ها</span><span class="v2-study-stat-count" id="v2DrawerHlCount">۰</span></button>' : '') + (hasBookmarks ? '<button type="button" class="v2-study-stat-btn" id="v2OpenBookmarksBtn"><span>🔖 نشانک‌ها</span><span class="v2-study-stat-count" id="v2DrawerBmCount">۰</span></button>' : '') + '</div>' : '') + (hasReading ? '<button type="button" class="v2-btn-outline" id="v2ExportChapterHtmlBtn" style="width:100%;">📥 دانلود آفلاین این فصل (HTML)</button>' : '') : '') +
+      '</section>' +
+      '<section class="v2-settings-section" aria-label="آزمایشگاه امکانات"><div class="v2-settings-section-label"><span>🧪 آزمایشگاه امکانات (Labs)</span></div><div class="v2-toggle-row"><div><div class="v2-toggle-label">🧪 حالت ماژیک مستقیم (حذف منوی پیشفرض مرورگر — آزمایشی)</div><div class="v2-toggle-hint">جلوگیری کامل از باز شدن منوی کپی/جستجوی اندروید، آیفون و ویندوز هنگام هایلایت کردن</div></div><button type="button" class="v2-switch" id="v2BrushModeSwitch" role="switch" aria-checked="false" aria-label="حالت ماژیک مستقیم"></button></div><div class="v2-toggle-row"><div><div class="v2-toggle-label">✍️ قلم و دستخط آزمایشی (GoodNotes Ink Labs)</div><div class="v2-toggle-hint">حاشیه‌نویسی مستقیم روی کارت‌ها و برگه نقطه‌ای چسبان با پشتیبانی از قلم تبلت</div></div><button type="button" class="v2-switch" id="v2InkLabsSwitch" role="switch" aria-checked="false" aria-label="قلم و دستخط آزمایشی"></button></div></section>' +
+      /* 4. Profile Backup / Restore + Cloud Hook */
+      '<section class="v2-settings-section" aria-label="پشتیبان‌گیری پروفایل"><div class="v2-settings-section-label"><span>پشتیبان‌گیری و انتقال پروفایل</span><span id="v2BackupCountTag">—</span></div><div style="font-size: 11.5px; color: var(--text-muted); line-height: 1.6;">تمامی هایلایت‌ها، نشانک‌ها، فصول مطالعه‌شده، کارنامه آزمون‌ها و جلسات PMP در یک فایل JSON ذخیره و قابل بازیابی هستند.</div><div class="v2-import-mode-row"><label for="v2ImportModeSelect">روش بازیابی فایل:</label><select id="v2ImportModeSelect" class="v2-import-mode-select"><option value="merge">ادغام امن با داده‌های فعلی (پیشنهادی)</option><option value="replace">جایگزینی کامل پروفایل</option></select></div><div class="v2-backup-actions"><button type="button" class="v2-btn-primary" id="v2ExportProfileBtn">⬇️ دریافت بکاپ (.json)</button><button type="button" class="v2-btn-outline" id="v2ImportProfileBtn">⬆️ بازیابی بکاپ</button><input type="file" id="v2ImportProfileFile" accept=".json,application/json" style="display: none;"></div><div class="v2-cloud-sync-pill"><span><span class="v2-cloud-dot"></span>همگام‌سازی محلی (آفلاین) فعال</span><span style="font-size: 10.5px; opacity: 0.85;">Cloud Sync (به‌زودی)</span></div></section></div></div>';
   }
 
   function ensureSettingsDialog() {
@@ -784,7 +704,8 @@
     if (brushSw) brushSw.addEventListener('click', function () { applyBrushMode(!isBrushMode(), true); });
     if (inkSw) inkSw.addEventListener('click', function () { applyInkLabs(!isInkLabs(), true); });
 
-    var hlS = dialogEl.querySelector('#v2OpenHighlightsBtn'), bmS = dialogEl.querySelector('#v2OpenBookmarksBtn');
+    var hlS = dialogEl.querySelector('#v2OpenHighlightsBtn'), bmS = dialogEl.querySelector('#v2OpenBookmarksBtn'), exS = dialogEl.querySelector('#v2ExportChapterHtmlBtn');
+    if (exS) exS.addEventListener('click', function () { closeSettingsDrawer(); triggerChapterExport(); });
     if (hlS) hlS.addEventListener('click', function () {
       closeSettingsDrawer();
       setTimeout(function () { var t = document.getElementById('highlightsToggleBtn'); if (t) t.click(); else if (window.StudyFeatures && window.StudyFeatures.openHighlightsModal) window.StudyFeatures.openHighlightsModal(); }, 250);
@@ -892,46 +813,19 @@
    * 6. FLOATING LEFT QUICK-DOCK FOR DESKTOP COURSE PAGES
    * ======================================================================== */
   function ensureQuickDock() {
-    var contentArea = document.getElementById('chapterContentArea') || document.getElementById('main-content');
-    if (!contentArea) return;
-    if (document.getElementById('v2QuickDock')) return;
-
-    var hasSearch = Boolean(document.querySelector('.btn-search-trigger'));
-    var hasCram = Boolean(document.getElementById('examCramToggleBtn'));
-    var hasHl = Boolean(document.getElementById('highlightsToggleBtn'));
-    var hasBm = Boolean(document.getElementById('bookmarksToggleBtn'));
+    if (!getReadingEl() || document.getElementById('v2QuickDock')) return;
+    var hasSearch = Boolean(document.querySelector('.btn-search-trigger')), hasCram = Boolean(document.getElementById('examCramToggleBtn')), hasHl = Boolean(document.getElementById('highlightsToggleBtn')), hasBm = Boolean(document.getElementById('bookmarksToggleBtn'));
     if (!hasSearch && !hasHl && !hasBm) return;
-
     var dock = document.createElement('aside');
-    dock.id = 'v2QuickDock';
-    dock.className = 'v2-quick-dock';
-    dock.setAttribute('aria-label', 'دسترسی سریع ابزارهای مطالعه');
-
-    var html = '';
-    if (hasHl) html += '<button type="button" class="v2-dock-btn" id="v2DockBrushBtn" aria-pressed="false" title="حالت ماژیک مستقیم (روشن/خاموش)" aria-label="حالت ماژیک مستقیم"><span>🖍️</span></button><button type="button" class="v2-dock-btn" data-dock-target="#highlightsToggleBtn" title="لیست هایلایت‌های من" aria-label="لیست هایلایت‌های من"><span>📋</span><span class="v2-dock-badge" id="v2DockHlBadge"></span></button>';
-    if (hasCram) {
-      html += '<button type="button" class="v2-dock-btn" id="v2DockCramBtn" data-dock-target="#examCramToggleBtn" title="حالت مرور سریع / شب امتحان" aria-label="حالت مرور سریع">' +
-        '<span>⚡</span></button>';
-    }
-    if (hasSearch) {
-      html += '<button type="button" class="v2-dock-btn" data-dock-target=".btn-search-trigger" title="جستجوی سریع (⌘K)" aria-label="جستجو">' +
-        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>';
-    }
-    if (hasBm) {
-      html += '<button type="button" class="v2-dock-btn" data-dock-target="#bookmarksToggleBtn" title="نشانک‌های من" aria-label="نشانک‌ها">' +
-        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>' +
-        '<span class="v2-dock-badge" id="v2DockBmBadge"></span></button>';
-    }
-
-    dock.innerHTML = html;
-    document.body.appendChild(dock);
-    document.body.classList.add('has-v2-quick-dock');
-
-    var db = dock.querySelector('#v2DockBrushBtn');
-    if (db) db.addEventListener('click', function () { applyBrushMode(!isBrushMode(), true); });
-    dock.querySelectorAll('.v2-dock-btn[data-dock-target]').forEach(function (btn) {
-      btn.addEventListener('click', function () { var t = document.querySelector(btn.getAttribute('data-dock-target')); if (t) t.click(); });
-    });
+    dock.id = 'v2QuickDock'; dock.className = 'v2-quick-dock'; dock.setAttribute('aria-label', 'دسترسی سریع ابزارهای مطالعه');
+    var html = (hasHl ? '<button type="button" class="v2-dock-btn" id="v2DockBrushBtn" aria-pressed="false" title="حالت ماژیک مستقیم (روشن/خاموش)" aria-label="حالت ماژیک مستقیم"><span>🖍️</span></button><button type="button" class="v2-dock-btn" data-dock-target="#highlightsToggleBtn" title="لیست هایلایت‌های من" aria-label="لیست هایلایت‌های من"><span>📋</span><span class="v2-dock-badge" id="v2DockHlBadge"></span></button>' : '') +
+      (hasCram ? '<button type="button" class="v2-dock-btn" id="v2DockCramBtn" data-dock-target="#examCramToggleBtn" title="حالت مرور سریع / شب امتحان" aria-label="حالت مرور سریع"><span>⚡</span></button>' : '') +
+      (hasSearch ? '<button type="button" class="v2-dock-btn" data-dock-target=".btn-search-trigger" title="جستجوی سریع (⌘K)" aria-label="جستجو"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>' : '') +
+      (hasBm ? '<button type="button" class="v2-dock-btn" data-dock-target="#bookmarksToggleBtn" title="نشانک‌های من" aria-label="نشانک‌ها"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg><span class="v2-dock-badge" id="v2DockBmBadge"></span></button>' : '') +
+      '<button type="button" class="v2-dock-btn" id="v2DockExportBtn" data-v2-export-chapter title="دانلود آفلاین این فصل (HTML با هایلایت و دستخط)" aria-label="دانلود آفلاین این فصل"><span>📥</span></button>';
+    dock.innerHTML = html; document.body.appendChild(dock); document.body.classList.add('has-v2-quick-dock');
+    var db = dock.querySelector('#v2DockBrushBtn'); if (db) db.addEventListener('click', function () { applyBrushMode(!isBrushMode(), true); });
+    dock.querySelectorAll('.v2-dock-btn[data-dock-target]').forEach(function (btn) { btn.addEventListener('click', function () { var t = document.querySelector(btn.getAttribute('data-dock-target')); if (t) t.click(); }); });
     syncQuickDock();
   }
 
@@ -1016,6 +910,12 @@
       if (trigger) {
         e.preventDefault();
         openSettingsDrawer();
+        return;
+      }
+      var expBtn = e.target && e.target.closest ? e.target.closest('[data-v2-export-chapter]') : null;
+      if (expBtn) {
+        e.preventDefault();
+        triggerChapterExport();
       }
     });
 
@@ -1045,6 +945,8 @@
     setInkLabs: function (on) { return applyInkLabs(on, true); },
     isInkLabs: isInkLabs,
     syncDock: syncQuickDock,
+    exportChapterOffline: triggerChapterExport,
     showToast: showToast
   };
+  if (!window.exportCurrentChapterAsHTML) window.exportCurrentChapterAsHTML = triggerChapterExport;
 })();
