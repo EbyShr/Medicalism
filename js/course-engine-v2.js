@@ -264,7 +264,7 @@
     var src = entry.dataFile || ('./data/' + state.courseId + '/' + entry.id + '.js');
     var p = new Promise(function (resolve, reject) {
       var sc = document.createElement('script');
-      sc.src = src + (src.indexOf('?') === -1 ? '?v=20261130d' : '');
+      sc.src = src + (src.indexOf('?') === -1 ? '?v=20261201e' : '');
       sc.async = true;
       sc.onload = function () {
         delete state.inflight[entry.id];
