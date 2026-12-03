@@ -424,7 +424,8 @@
   function renderTimeline(b) {
     var nodes = b.nodes || [];
     var activeId = b.defaultNodeId || (nodes[0] && nodes[0].id) || '';
-    var activeNode = nodes.find(function (n) { return n.id === activeId; }) || nodes[0];
+    var activeIdx = nodes.findIndex(function (n) { return n.id === activeId; });
+    if (activeIdx < 0) activeIdx = 0;
     var uid = esc(b.blockId || b.id);
 
     var html = '<div class="v2-timeline-card" data-timeline-uid="' + uid + '" ' + blockAttrs(b) + '>' +
@@ -434,14 +435,21 @@
       '</div>' +
       '<div class="v2-timeline-track" role="tablist" aria-label="' + esc(b.title) + '">';
 
-    nodes.forEach(function (nd) {
-      var isAct = nd.id === activeNode.id;
-      html += '<button type="button" class="v2-tl-node ' + (isAct ? 'is-active' : '') + '" role="tab" aria-selected="' + (isAct ? 'true' : 'false') + '" data-tl-node="' + esc(nd.id) + '">' +
+    nodes.forEach(function (nd, idx) {
+      var isAct = idx === activeIdx;
+      html += '<button type="button" class="v2-tl-node ' + (isAct ? 'is-active' : '') + '" role="tab" aria-selected="' + (isAct ? 'true' : 'false') + '" data-tl-node="' + esc(nd.id) + '" data-milestone-index="' + idx + '">' +
         '<span class="v2-tl-label">' + fmt(nd.label) + '</span>' +
         (nd.range ? '<span class="v2-tl-range">' + esc(nd.range) + '</span>' : '') +
       '</button>';
     });
-    html += '</div><div class="v2-tl-panel" role="tabpanel">' + renderTimelinePanelInner(activeNode) + '</div>' + renderBlockSourceRef(b) + '</div>';
+    html += '</div>';
+    nodes.forEach(function (nd, idx) {
+      var isAct = idx === activeIdx;
+      html += '<div class="v2-tl-panel timeline-panel ' + (isAct ? 'is-active' : '') + '" role="tabpanel" data-block-id="' + uid + '-m' + idx + '" data-milestone-index="' + idx + '" data-tl-panel="' + esc(nd.id) + '">' +
+        renderTimelinePanelInner(nd) +
+      '</div>';
+    });
+    html += renderBlockSourceRef(b) + '</div>';
     return html;
   }
 
@@ -747,23 +755,25 @@
   }
 
   function bindInteractiveBlocks(container, chapter) {
-    // 1. Gestational Timeline Tabs
+    // 1. Gestational / Clinical Timeline Tabs (toggle CSS .is-active only; never wipe innerHTML)
     container.querySelectorAll('.v2-timeline-card').forEach(function (card) {
-      var uid = card.getAttribute('data-timeline-uid');
-      var blk = findBlockByUid(chapter, uid);
-      if (!blk || !Array.isArray(blk.nodes)) return;
-      var panel = card.querySelector('.v2-tl-panel');
-      card.querySelectorAll('[data-tl-node]').forEach(function (btn) {
+      var buttons = card.querySelectorAll('[data-tl-node]');
+      var panels = card.querySelectorAll('.timeline-panel');
+      buttons.forEach(function (btn) {
         btn.addEventListener('click', function () {
-          var targetId = btn.getAttribute('data-tl-node');
-          var nd = blk.nodes.find(function (n) { return n.id === targetId; });
-          if (!nd || !panel) return;
-          card.querySelectorAll('[data-tl-node]').forEach(function (b) {
+          var targetIdx = btn.getAttribute('data-milestone-index');
+          var targetNode = btn.getAttribute('data-tl-node');
+          buttons.forEach(function (b) {
             var act = b === btn;
             b.classList.toggle('is-active', act);
             b.setAttribute('aria-selected', act ? 'true' : 'false');
           });
-          panel.innerHTML = renderTimelinePanelInner(nd);
+          panels.forEach(function (p) {
+            var pIdx = p.getAttribute('data-milestone-index');
+            var pNode = p.getAttribute('data-tl-panel');
+            var act = (targetIdx !== null && pIdx !== null) ? (pIdx === targetIdx) : (pNode === targetNode);
+            p.classList.toggle('is-active', act);
+          });
         });
       });
     });
@@ -1033,44 +1043,228 @@
     });
   }
 
-  function wrapRange(range, id, color) {
-    if (!range || range.collapsed) return null;
-    var root = range.commonAncestorContainer;
-    if (!root) return null;
-    if (root.nodeType !== 1) root = root.parentNode;
-    if (!root) return null;
+  function escAttr(val) {
+    return String(val || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  }
 
-    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
-    var targets = [];
-    var tn;
+  function resolveAnchorContainer(nodeOrEl, readingRoot) {
+    var root = readingRoot || document.getElementById('chapterContentArea') || document.body;
+    var rawEl = nodeOrEl ? (nodeOrEl.nodeType === 1 ? nodeOrEl : nodeOrEl.parentElement) : null;
+    function findContained(sel) {
+      if (!rawEl || !rawEl.closest) return null;
+      var found = rawEl.closest(sel);
+      if (!found) return null;
+      if (root && root !== document.body && !root.contains(found)) return null;
+      return found;
+    }
+    var secEl = findContained('[data-section-id]:not(button):not(a):not(svg), .section-card, .study-section, .chapter-section');
+    var secId = secEl ? (secEl.getAttribute('data-section-id') || secEl.id || '') : '';
+    var blkEl = findContained('[data-block-id]');
+    if (blkEl) {
+      return { el: blkEl, anchorType: 'block', blockId: blkEl.getAttribute('data-block-id') || '', sectionId: secId, secEl: secEl };
+    }
+    if (secEl) {
+      return { el: secEl, anchorType: 'section', blockId: '', sectionId: secId, secEl: secEl };
+    }
+    return { el: root || document.body, anchorType: 'chapter', blockId: '', sectionId: '', secEl: null };
+  }
+
+  function buildTextMap(container) {
+    var segments = [], parts = [], total = 0;
+    if (!container) return { flatText: '', segments: segments };
+    var walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false), tn;
     while ((tn = walker.nextNode())) {
-      if (tn.parentElement && tn.parentElement.closest('mark.user-highlight, script, style')) continue;
-      var len = tn.nodeValue ? tn.nodeValue.length : 0;
-      if (!len) continue;
-      var sOff = 0, eOff = len;
-      try {
-        if (tn === range.startContainer) {
-          sOff = range.startOffset;
-        } else if (range.comparePoint(tn, len) === -1) {
-          continue;
-        }
-        if (tn === range.endContainer) {
-          eOff = range.endOffset;
-        } else if (range.comparePoint(tn, 0) === 1) {
-          continue;
-        }
-      } catch (err) {
-        continue;
+      if (tn.parentElement && tn.parentElement.closest('script, style')) continue;
+      var txt = tn.nodeValue || '';
+      if (!txt.length) continue;
+      segments.push({ node: tn, start: total, end: total + txt.length, length: txt.length });
+      parts.push(txt);
+      total += txt.length;
+    }
+    return { flatText: parts.join(''), segments: segments };
+  }
+
+  function domPointToFlatOffset(container, segments, node, offset) {
+    if (!segments || !segments.length) return 0;
+    if (node && node.nodeType === 3) {
+      for (var i = 0; i < segments.length; i++) {
+        if (segments[i].node === node) return segments[i].start + Math.max(0, Math.min(offset, segments[i].length));
       }
-      if (eOff <= sOff) continue;
-      if (tn.nodeValue.slice(sOff, eOff).trim().length === 0) continue;
-      targets.push({ tn: tn, sOff: sOff, eOff: eOff });
+    }
+    if (!container || !node) return 0;
+    try {
+      var pre = document.createRange();
+      pre.setStart(container, 0);
+      pre.setEnd(node, offset);
+      var acc = 0;
+      for (var j = 0; j < segments.length; j++) {
+        if (pre.comparePoint(segments[j].node, segments[j].length) <= 0) acc = segments[j].end;
+        else break;
+      }
+      return acc;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function measureRangeInContainer(range, container) {
+    if (!range || !container) return null;
+    var map = buildTextMap(container);
+    if (!map.flatText) return null;
+    var rawStart = domPointToFlatOffset(container, map.segments, range.startContainer, range.startOffset);
+    var rawEnd = domPointToFlatOffset(container, map.segments, range.endContainer, range.endOffset);
+    if (rawEnd < rawStart) { var t = rawStart; rawStart = rawEnd; rawEnd = t; }
+    if (rawEnd <= rawStart) return null;
+    var rawSlice = map.flatText.slice(rawStart, rawEnd);
+    var lead = rawSlice.match(/^\s*/), trail = rawSlice.match(/\s*$/);
+    var startOff = rawStart + (lead ? lead[0].length : 0);
+    var endOff = rawEnd - (trail ? trail[0].length : 0);
+    if (endOff <= startOff) return null;
+    return {
+      startOffset: startOff,
+      endOffset: endOff,
+      exact: map.flatText.slice(startOff, endOff),
+      prefix: map.flatText.slice(Math.max(0, startOff - 32), startOff),
+      suffix: map.flatText.slice(endOff, Math.min(map.flatText.length, endOff + 32)),
+      flatText: map.flatText
+    };
+  }
+
+  function scoreQuoteCandidate(flatText, candStart, candEnd, savedPrefix, savedSuffix) {
+    var p = (savedPrefix || '').slice(-32), s = (savedSuffix || '').slice(0, 32);
+    var candP = flatText.slice(Math.max(0, candStart - 32), candStart);
+    var candS = flatText.slice(candEnd, Math.min(flatText.length, candEnd + 32));
+    var pScore = 0, sScore = 0, i, len, contig, posM, ok;
+    if (!p.length && !candP.length) pScore = 8;
+    else if (p.length && candP.length) {
+      len = Math.min(p.length, candP.length); contig = 0; posM = 0; ok = true;
+      for (i = 1; i <= len; i++) {
+        if (p[p.length - i] === candP[candP.length - i]) { posM++; if (ok) contig++; }
+        else ok = false;
+      }
+      pScore = contig * 2 + posM;
+    }
+    if (!s.length && !candS.length) sScore = 8;
+    else if (s.length && candS.length) {
+      len = Math.min(s.length, candS.length); contig = 0; posM = 0; ok = true;
+      for (i = 0; i < len; i++) {
+        if (s[i] === candS[i]) { posM++; if (ok) contig++; }
+        else ok = false;
+      }
+      sScore = contig * 2 + posM;
+    }
+    return pScore + sScore;
+  }
+
+  function normalizeWithIndexMap(str, stripAll) {
+    var chars = [], orig = [], lastSp = false;
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === 'ي') ch = 'ی';
+      else if (ch === 'ك') ch = 'ک';
+      if (ch === '\u200B' || ch === '\u200D' || ch === '\u200E' || ch === '\u200F' || ch === '\uFEFF') continue;
+      if (stripAll) {
+        if (ch === '\u200C' || ch === '\u00A0' || /\s/.test(ch)) continue;
+        chars.push(ch); orig.push(i);
+      } else {
+        if (ch === '\u00A0' || /\s/.test(ch)) {
+          if (!lastSp && chars.length) { chars.push(' '); orig.push(i); lastSp = true; }
+          continue;
+        }
+        lastSp = false; chars.push(ch); orig.push(i);
+      }
+    }
+    if (!stripAll && chars.length && chars[chars.length - 1] === ' ') { chars.pop(); orig.pop(); }
+    return { norm: chars.join(''), origIndices: orig };
+  }
+
+  function resolveQuoteInFlatText(flatText, h) {
+    var exact = (h && (h.exact || h.text)) || '';
+    if (!exact || !flatText) return null;
+    var savedP = typeof h.prefix === 'string' ? h.prefix : '';
+    var savedS = typeof h.suffix === 'string' ? h.suffix : '';
+    var hasOff = typeof h.startOffset === 'number' && typeof h.endOffset === 'number' && isFinite(h.startOffset) && isFinite(h.endOffset);
+
+    if (hasOff && h.startOffset >= 0 && h.endOffset > h.startOffset && h.endOffset <= flatText.length && flatText.slice(h.startOffset, h.endOffset) === exact) {
+      var actP = flatText.slice(Math.max(0, h.startOffset - 32), h.startOffset);
+      var actS = flatText.slice(h.endOffset, Math.min(flatText.length, h.endOffset + 32));
+      var pLen = Math.min(actP.length, savedP.length, 32);
+      var sLen = Math.min(actS.length, savedS.length, 32);
+      var pOk = !savedP ? (h.anchorVersion === 2 ? actP.length === 0 : true) : (pLen > 0 ? actP.slice(-pLen) === savedP.slice(-pLen) : actP.length === 0);
+      var sOk = !savedS ? (h.anchorVersion === 2 ? actS.length === 0 : true) : (sLen > 0 ? actS.slice(0, sLen) === savedS.slice(0, sLen) : actS.length === 0);
+      if (pOk && sOk) return { start: h.startOffset, end: h.endOffset, exactMatch: true };
     }
 
+    var cands = [], seen = {}, idx = flatText.indexOf(exact);
+    while (idx !== -1) {
+      var end = idx + exact.length, key = idx + ':' + end;
+      if (!seen[key]) { seen[key] = 1; cands.push({ start: idx, end: end }); }
+      idx = flatText.indexOf(exact, idx + 1);
+    }
+
+    var usedFb = false;
+    if (!cands.length) {
+      var collectNorm = function (stripAll) {
+        var hay = normalizeWithIndexMap(flatText, stripAll);
+        var needle = normalizeWithIndexMap(exact, stripAll).norm;
+        if (!needle) return;
+        var m = hay.norm.indexOf(needle);
+        while (m !== -1) {
+          var oS = hay.origIndices[m], oE = hay.origIndices[m + needle.length - 1] + 1;
+          if (oE > oS && (oE - oS) <= exact.length * 2 + 16) {
+            var k = oS + ':' + oE;
+            if (!seen[k]) { seen[k] = 1; cands.push({ start: oS, end: oE }); }
+          }
+          m = hay.norm.indexOf(needle, m + 1);
+        }
+      };
+      collectNorm(false);
+      if (!cands.length) collectNorm(true);
+      usedFb = cands.length > 0;
+    }
+    if (!cands.length) return null;
+
+    var pNorm = usedFb ? normalizeWithIndexMap(savedP, true).norm : '';
+    var sNorm = usedFb ? normalizeWithIndexMap(savedS, true).norm : '';
+    var best = null, bestSc = -1, bestFb = -1, bestDist = Infinity;
+    for (var i = 0; i < cands.length; i++) {
+      var c = cands[i], sc = scoreQuoteCandidate(flatText, c.start, c.end, savedP, savedS), fbSc = 0;
+      if (usedFb) {
+        var cP = normalizeWithIndexMap(flatText.slice(Math.max(0, c.start - 48), c.start), true).norm;
+        var cS = normalizeWithIndexMap(flatText.slice(c.end, Math.min(flatText.length, c.end + 48)), true).norm;
+        fbSc = scoreQuoteCandidate(cP + cS, cP.length, cP.length, pNorm, sNorm);
+      }
+      var dist = hasOff ? Math.abs(c.start - h.startOffset) : c.start;
+      if (sc > bestSc || (sc === bestSc && fbSc > bestFb) || (sc === bestSc && fbSc === bestFb && dist < bestDist)) {
+        best = c; bestSc = sc; bestFb = fbSc; bestDist = dist;
+      }
+    }
+    return best ? { start: best.start, end: best.end, exactMatch: flatText.slice(best.start, best.end) === exact } : null;
+  }
+
+  function wrapSpanInContainer(container, start, end, id, color) {
+    if (!container || end <= start) return null;
+    var walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
+    var targets = [], pos = 0, tn;
+    while ((tn = walker.nextNode())) {
+      if (tn.parentElement && tn.parentElement.closest('script, style')) continue;
+      var len = tn.nodeValue ? tn.nodeValue.length : 0;
+      if (!len) continue;
+      var nodeStart = pos, nodeEnd = pos + len;
+      pos = nodeEnd;
+      if (nodeEnd <= start) continue;
+      if (nodeStart >= end) break;
+      if (tn.parentElement && tn.parentElement.closest('mark.user-highlight')) continue;
+      var sOff = Math.max(0, start - nodeStart), eOff = Math.min(len, end - nodeStart);
+      if (eOff <= sOff) continue;
+      var slice = tn.nodeValue.slice(sOff, eOff);
+      if (slice.trim().length === 0 && (/[\r\n\t]/.test(slice) || (tn.parentElement && /^(UL|OL|TABLE|TBODY|THEAD|TFOOT|TR|SECTION|ARTICLE|MAIN|NAV|HEADER|FOOTER|DIV)$/i.test(tn.parentElement.tagName)))) continue;
+      targets.push({ tn: tn, sOff: sOff, eOff: eOff });
+    }
+    if (!targets.length) return null;
     var firstMark = null;
-    for (var i = 0; i < targets.length; i++) {
-      var item = targets[i];
-      var node = item.tn;
+    for (var i = targets.length - 1; i >= 0; i--) {
+      var item = targets[i], node = item.tn;
       if (!node.parentNode) continue;
       if (item.eOff < node.nodeValue.length) node.splitText(item.eOff);
       var mid = item.sOff > 0 ? node.splitText(item.sOff) : node;
@@ -1081,9 +1275,43 @@
       mid.parentNode.insertBefore(mark, mid);
       mark.appendChild(mid);
       attachMarkEvents(mark);
-      if (!firstMark) firstMark = mark;
+      firstMark = mark;
     }
     return firstMark;
+  }
+
+  function unwrapHighlightMarks(marks) {
+    var normSet = new Set();
+    var arr = Array.isArray(marks) ? marks : Array.prototype.slice.call(marks || []);
+    arr.forEach(function (seg) {
+      if (!seg) return;
+      var parent = seg.parentNode;
+      var blk = seg.closest ? seg.closest('[data-block-id], [data-section-id]:not(button):not(a):not(svg), .section-card, .study-section, p, li') : null;
+      var v2Blk = seg.closest ? seg.closest('[data-v2-block]') : null;
+      if (parent) {
+        normSet.add(parent);
+        while (seg.firstChild) parent.insertBefore(seg.firstChild, seg);
+        parent.removeChild(seg);
+      }
+      if (blk) normSet.add(blk);
+      if (v2Blk && !v2Blk.querySelector('mark.user-highlight')) {
+        v2Blk.classList.remove('v2-cram-has-hl');
+      }
+    });
+    normSet.forEach(function (el) {
+      if (el && el.normalize) el.normalize();
+    });
+  }
+
+  function wrapRange(range, id, color) {
+    if (!range || range.collapsed) return null;
+    var root = range.commonAncestorContainer;
+    if (!root) return null;
+    if (root.nodeType !== 1) root = root.parentNode;
+    if (!root) return null;
+    var measured = measureRangeInContainer(range, root);
+    if (!measured) return null;
+    return wrapSpanInContainer(root, measured.startOffset, measured.endOffset, id, color);
   }
 
   function recolorHighlightMark(mark, color, opts) {
@@ -1091,7 +1319,7 @@
     var all = readLS(HL_KEY, []);
     if (!Array.isArray(all)) all = [];
     var id = mark.getAttribute('data-id');
-    document.querySelectorAll('mark.user-highlight[data-id="' + id + '"]').forEach(function (m) {
+    document.querySelectorAll('mark.user-highlight[data-id="' + escAttr(id) + '"]').forEach(function (m) {
       m.setAttribute('data-color', color);
     });
     var item = all.find(function (h) { return h.id === id; });
@@ -1101,44 +1329,42 @@
   }
 
   function createHighlightFromRange(range, color, opts) {
-    if (!range) return null;
-    var text = range.toString().trim();
-    if (!text) return null;
+    if (!range || range.collapsed) return null;
+    var area = document.getElementById('chapterContentArea') || document.body;
+    var anchor = resolveAnchorContainer(range.commonAncestorContainer, area);
+    var measured = measureRangeInContainer(range, anchor.el);
+    if (!measured || !measured.exact) return null;
 
     var all = readLS(HL_KEY, []);
     if (!Array.isArray(all)) all = [];
 
-    var node = range.commonAncestorContainer;
-    var el = node.nodeType === 1 ? node : node.parentElement;
-    var blkEl = el ? el.closest('[data-block-id]') : null;
-    var secEl = el ? el.closest('.study-section') : null;
-    var secTitleEl = secEl ? secEl.querySelector('.v2-section-title') : null;
+    var secTitleEl = anchor.secEl ? anchor.secEl.querySelector('.v2-section-title') : null;
     var hlId = 'hl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
 
-    var ctxRoot = blkEl || secEl || document.getElementById('chapterContentArea');
-    var full = ctxRoot ? (ctxRoot.textContent || '') : '';
-    var idx = full.indexOf(text);
-    var prefix = idx > 0 ? full.slice(Math.max(0, idx - 36), idx) : '';
-    var suffix = idx >= 0 ? full.slice(idx + text.length, idx + text.length + 36) : '';
-
     try {
-      var mark = wrapRange(range, hlId, color || 'yellow');
+      var mark = wrapSpanInContainer(anchor.el, measured.startOffset, measured.endOffset, hlId, color || 'yellow');
       if (!mark) return null;
       all.push({
         id: hlId,
         chapterId: state.activeChapterId,
-        sectionId: secEl ? secEl.id : '',
-        blockId: blkEl ? blkEl.getAttribute('data-block-id') : '',
+        sectionId: anchor.sectionId,
+        blockId: anchor.blockId,
+        anchorType: anchor.anchorType,
+        anchorVersion: 2,
         sectionTitle: secTitleEl ? secTitleEl.textContent.trim() : '',
         chapterTitle: state.activeChapter ? state.activeChapter.title : state.activeChapterId,
         color: color || 'yellow',
-        text: text,
-        prefix: prefix,
-        suffix: suffix,
+        text: measured.exact,
+        exact: measured.exact,
+        prefix: measured.prefix,
+        suffix: measured.suffix,
+        startOffset: measured.startOffset,
+        endOffset: measured.endOffset,
         createdAt: Date.now()
       });
       writeLS(HL_KEY, all);
-      if (blkEl) blkEl.classList.add('v2-cram-has-hl');
+      var v2Blk = (anchor.el && anchor.el.hasAttribute && anchor.el.hasAttribute('data-v2-block')) ? anchor.el : (mark.closest ? mark.closest('[data-v2-block]') : null);
+      if (v2Blk) v2Blk.classList.add('v2-cram-has-hl');
       updateBadges();
       if (!opts || !opts.silent) toast('متن با موفقیت هایلایت شد ✓');
       return mark;
@@ -1151,15 +1377,9 @@
   function deleteHighlightMark(mark, opts) {
     if (!mark) return false;
     var id = mark.getAttribute('data-id');
-    var segs = id ? Array.prototype.slice.call(document.querySelectorAll('mark.user-highlight[data-id="' + id + '"]')) : [mark];
+    var segs = id ? Array.prototype.slice.call(document.querySelectorAll('mark.user-highlight[data-id="' + escAttr(id) + '"]')) : [mark];
     if (segs.length === 0) segs = [mark];
-    segs.forEach(function (seg) {
-      var blkEl = seg.closest ? seg.closest('[data-v2-block]') : null;
-      unwrapMark(seg);
-      if (blkEl && !blkEl.querySelector('mark.user-highlight')) {
-        blkEl.classList.remove('v2-cram-has-hl');
-      }
-    });
+    unwrapHighlightMarks(segs);
     var all = readLS(HL_KEY, []).filter(function (h) { return h.id !== id; });
     writeLS(HL_KEY, all);
     updateBadges();
@@ -1188,60 +1408,123 @@
   }
 
   function unwrapMark(mark) {
-    var parent = mark.parentNode;
-    if (!parent) return;
-    while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
-    parent.removeChild(mark);
-    parent.normalize();
+    unwrapHighlightMarks([mark]);
   }
 
-  function findRangeInRoot(root, text, prefix, suffix) {
-    if (!root || !text) return null;
-    var full = root.textContent || '';
-    var idx = full.indexOf(text);
-    if (idx === -1) return null;
-    var bestIdx = idx, bestScore = -1;
-    while (idx !== -1) {
-      var sc = 0;
-      if (prefix && full.slice(Math.max(0, idx - prefix.length), idx).slice(-12) === prefix.slice(-12)) sc += 2;
-      if (suffix && full.slice(idx + text.length, idx + text.length + suffix.length).slice(0, 12) === suffix.slice(0, 12)) sc += 2;
-      if (sc > bestScore) { bestScore = sc; bestIdx = idx; }
-      idx = full.indexOf(text, idx + 1);
+  function getElDepth(el) {
+    var d = 0, cur = el;
+    while (cur && cur.parentElement) { d++; cur = cur.parentElement; }
+    return d;
+  }
+
+  function findSegmentEndpoint(segments, flatPos, isEnd) {
+    for (var i = 0; i < segments.length; i++) {
+      var seg = segments[i];
+      if (isEnd ? seg.end >= flatPos : seg.end > flatPos) return seg.node;
     }
-    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
-    var pos = 0, startN = null, startO = 0, endN = null, endO = 0, n;
-    while ((n = walker.nextNode())) {
-      if (n.parentElement && n.parentElement.closest('mark.user-highlight')) continue;
-      var len = n.nodeValue.length;
-      if (!startN && pos + len > bestIdx) { startN = n; startO = bestIdx - pos; }
-      if (startN && pos + len >= bestIdx + text.length) { endN = n; endO = bestIdx + text.length - pos; break; }
-      pos += len;
-    }
-    if (!startN || !endN) return null;
-    var r = document.createRange();
-    r.setStart(startN, startO); r.setEnd(endN, endO);
-    return r;
+    return null;
   }
 
   function restoreChapterHighlights(chapterId) {
     var all = readLS(HL_KEY, []);
     if (!Array.isArray(all) || all.length === 0) return;
-    var list = all.filter(function (h) { return h && h.chapterId === chapterId && h.text; });
+    var list = all.filter(function (h) { return h && h.chapterId === chapterId && h.id && (h.exact || h.text); });
     var area = document.getElementById('chapterContentArea');
     if (!area || list.length === 0) return;
 
+    var mapCache = new Map();
+    function getMap(el) {
+      if (!mapCache.has(el)) mapCache.set(el, buildTextMap(el));
+      return mapCache.get(el);
+    }
+
+    var buckets = new Map(), didHeal = false;
     list.forEach(function (h) {
-      if (document.querySelector('mark.user-highlight[data-id="' + h.id + '"]')) return;
-      var root = (h.blockId && area.querySelector('[data-block-id="' + h.blockId + '"]')) ||
-        (h.sectionId && document.getElementById(h.sectionId)) || area;
-      var range = findRangeInRoot(root, h.text, h.prefix, h.suffix) || findRangeInRoot(area, h.text, h.prefix, h.suffix);
-      if (range) {
+      try {
+        if (document.querySelector('mark.user-highlight[data-id="' + escAttr(h.id) + '"]')) return;
+        var cands = [];
+        if (h.blockId) {
+          var blk = area.querySelector('[data-block-id="' + escAttr(h.blockId) + '"]');
+          if (blk) cands.push(blk);
+        }
+        if (h.sectionId) {
+          var sec = area.querySelector('[data-section-id="' + escAttr(h.sectionId) + '"]:not(button):not(a):not(svg)') || document.getElementById(h.sectionId);
+          if (sec && (sec === area || area.contains(sec)) && cands.indexOf(sec) === -1) cands.push(sec);
+        }
+        if (cands.indexOf(area) === -1) cands.push(area);
+
+        var resolved = null, targetEl = null;
+        for (var i = 0; i < cands.length; i++) {
+          var hit = resolveQuoteInFlatText(getMap(cands[i]).flatText, h);
+          if (hit) { resolved = hit; targetEl = cands[i]; break; }
+        }
+        if (!resolved || !targetEl) return;
+
+        var targetMap = getMap(targetEl);
+        var sNode = findSegmentEndpoint(targetMap.segments, resolved.start, false);
+        var eNode = findSegmentEndpoint(targetMap.segments, resolved.end, true);
+        if (sNode && eNode) {
+          var sAnchor = resolveAnchorContainer(sNode, area);
+          var eAnchor = resolveAnchorContainer(eNode, area);
+          if (
+            sAnchor.el === eAnchor.el &&
+            sAnchor.el !== targetEl &&
+            targetEl.contains(sAnchor.el) &&
+            (sAnchor.anchorType === 'block' || targetEl === area)
+          ) {
+            var sSeg = targetMap.segments.find(function (sg) { return sg.node === sNode; });
+            var eSeg = targetMap.segments.find(function (sg) { return sg.node === eNode; });
+            if (sSeg && eSeg) {
+              var r = document.createRange();
+              r.setStart(sNode, resolved.start - sSeg.start);
+              r.setEnd(eNode, resolved.end - eSeg.start);
+              var refMeasured = measureRangeInContainer(r, sAnchor.el);
+              if (refMeasured && refMeasured.exact) {
+                targetEl = sAnchor.el;
+                targetMap = getMap(targetEl);
+                resolved = { start: refMeasured.startOffset, end: refMeasured.endOffset, exactMatch: true };
+              }
+            }
+          }
+        }
+
+        var meta = resolveAnchorContainer(targetEl, area);
+        var matchedExact = targetMap.flatText.slice(resolved.start, resolved.end);
+        var matchedP = targetMap.flatText.slice(Math.max(0, resolved.start - 32), resolved.start);
+        var matchedS = targetMap.flatText.slice(resolved.end, Math.min(targetMap.flatText.length, resolved.end + 32));
+        if (
+          h.anchorVersion !== 2 || h.startOffset !== resolved.start || h.endOffset !== resolved.end ||
+          h.exact !== matchedExact || h.text !== matchedExact || h.prefix !== matchedP || h.suffix !== matchedS ||
+          (h.blockId || '') !== meta.blockId || (h.anchorType || '') !== meta.anchorType || (!h.sectionId && meta.sectionId)
+        ) {
+          h.exact = matchedExact; h.text = matchedExact; h.prefix = matchedP; h.suffix = matchedS;
+          h.startOffset = resolved.start; h.endOffset = resolved.end; h.blockId = meta.blockId;
+          if (meta.sectionId) h.sectionId = meta.sectionId;
+          h.anchorType = meta.anchorType; h.anchorVersion = 2;
+          didHeal = true;
+        }
+
+        if (!buckets.has(targetEl)) buckets.set(targetEl, []);
+        buckets.get(targetEl).push({ h: h, start: resolved.start, end: resolved.end });
+      } catch (e) {}
+    });
+
+    if (didHeal) writeLS(HL_KEY, all);
+
+    Array.from(buckets.keys()).sort(function (a, b) {
+      return getElDepth(b) - getElDepth(a);
+    }).forEach(function (targetEl) {
+      var spans = buckets.get(targetEl);
+      spans.sort(function (a, b) { return (b.start - a.start) || (a.end - b.end); });
+      spans.forEach(function (sp) {
         try {
-          var mark = wrapRange(range, h.id, h.color || 'yellow');
-          var blk = mark.closest('[data-v2-block]');
-          if (blk) blk.classList.add('v2-cram-has-hl');
+          var mark = wrapSpanInContainer(targetEl, sp.start, sp.end, sp.h.id, sp.h.color || 'yellow');
+          if (mark) {
+            var blk = mark.closest('[data-v2-block]');
+            if (blk) blk.classList.add('v2-cram-has-hl');
+          }
         } catch (e) {}
-      }
+      });
     });
   }
 
@@ -1250,6 +1533,24 @@
     var cur = el;
     while (cur && cur !== document.body) {
       if (cur.tagName === 'DETAILS') cur.open = true;
+      if (cur.classList && (cur.classList.contains('timeline-panel') || cur.classList.contains('v2-tl-panel')) && !cur.classList.contains('is-active')) {
+        var card = cur.closest ? cur.closest('.v2-timeline-card') : null;
+        var mIdx = cur.getAttribute('data-milestone-index');
+        var tlId = cur.getAttribute('data-tl-panel');
+        var tabBtn = card && (
+          (mIdx !== null ? card.querySelector('[data-tl-node][data-milestone-index="' + escAttr(mIdx) + '"]') : null) ||
+          (tlId ? card.querySelector('[data-tl-node="' + escAttr(tlId) + '"]') : null)
+        );
+        if (tabBtn) {
+          tabBtn.click();
+        } else if (card) {
+          card.querySelectorAll('.timeline-panel, .v2-tl-panel').forEach(function (p) {
+            p.classList.toggle('is-active', p === cur);
+          });
+        } else {
+          cur.classList.add('is-active');
+        }
+      }
       cur = cur.parentElement;
     }
     requestAnimationFrame(function () {
@@ -1366,7 +1667,7 @@
         var chId = row.getAttribute('data-ch');
         closeModal('highlightsModalBackdrop');
         var jump = function () {
-          var mark = document.querySelector('mark.user-highlight[data-id="' + hlId + '"]');
+          var mark = document.querySelector('mark.user-highlight[data-id="' + escAttr(hlId) + '"]');
           if (mark) {
             expandAncestorsAndScroll(mark);
             mark.classList.add('highlight-jump-pulse');
@@ -1385,7 +1686,7 @@
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
         var id = btn.getAttribute('data-del-hl');
-        document.querySelectorAll('mark.user-highlight[data-id="' + id + '"]').forEach(unwrapMark);
+        unwrapHighlightMarks(document.querySelectorAll('mark.user-highlight[data-id="' + escAttr(id) + '"]'));
         writeLS(HL_KEY, readLS(HL_KEY, []).filter(function (x) { return x.id !== id; }));
         updateBadges();
         renderHighlightsList();
@@ -1609,7 +1910,7 @@
         clrBtn.addEventListener('click', function () {
           if (!confirm('آیا تمام هایلایت‌ها پاک شوند؟')) return;
           localStorage.removeItem(HL_KEY);
-          document.querySelectorAll('mark.user-highlight').forEach(unwrapMark);
+          unwrapHighlightMarks(document.querySelectorAll('mark.user-highlight'));
           updateBadges(); renderHighlightsList();
         });
       }

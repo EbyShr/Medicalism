@@ -305,7 +305,7 @@
     if (persist) showToast(on ? '✍️ آزمایشگاه قلم و دستخط فعال شد' : 'آزمایشگاه قلم غیرفعال شد');
     return on;
   }
-  function triggerChapterExport(){var e=window.MedicalismChapterExporter;if(e)return e.exportCurrentChapterAsHTML();loadLazyScript('v2-chapter-exporter-js','./js/chapter-exporter.js?v=20261130e',function(){if(window.MedicalismChapterExporter)window.MedicalismChapterExporter.exportCurrentChapterAsHTML();});}
+  function triggerChapterExport(){var e=window.MedicalismChapterExporter;if(e)return e.exportCurrentChapterAsHTML();loadLazyScript('v2-chapter-exporter-js','./js/chapter-exporter.js?v=20261203b',function(){if(window.MedicalismChapterExporter)window.MedicalismChapterExporter.exportCurrentChapterAsHTML();});}
 
   /* ========================================================================
    * 3. LOCAL BACKUP / RESTORE & CLOUD SYNC HOOK (window.MedicalismSync)

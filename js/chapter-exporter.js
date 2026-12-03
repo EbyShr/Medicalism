@@ -232,18 +232,33 @@
     }
     if (!activeChapter) return;
 
-    // 1. Pre-render all timeline milestone panels so tab switching works 100% offline
+    // 1. Preserve already-rendered timeline milestone panels (including highlights) or backfill legacy single-panel DOM
     clone.querySelectorAll('.v2-timeline-card[data-timeline-uid]').forEach(function (card) {
       var uid = card.getAttribute('data-timeline-uid');
       var blk = findBlockByUid(activeChapter, uid);
       if (!blk || !Array.isArray(blk.nodes) || blk.nodes.length === 0) return;
 
+      var existingPanels = card.querySelectorAll('.v2-tl-panel, .timeline-panel');
       var activeBtn = card.querySelector('.v2-tl-node.is-active') || card.querySelector('.v2-tl-node');
       var activeId = activeBtn ? activeBtn.getAttribute('data-tl-node') : blk.nodes[0].id;
-      var activePanel = card.querySelector('.v2-tl-panel');
+
+      if (existingPanels.length >= blk.nodes.length) {
+        existingPanels.forEach(function (p, idx) {
+          var pid = p.getAttribute('data-tl-panel') || (blk.nodes[idx] && blk.nodes[idx].id) || '';
+          if (pid && !p.hasAttribute('data-tl-panel')) p.setAttribute('data-tl-panel', pid);
+          var act = p.classList.contains('is-active') || pid === activeId;
+          p.classList.toggle('is-active', act);
+          if (act) p.removeAttribute('hidden');
+          else p.setAttribute('hidden', '');
+        });
+        return;
+      }
+
+      var activePanel = existingPanels[0];
       if (!activePanel) return;
 
       activePanel.setAttribute('data-tl-panel', activeId);
+      activePanel.classList.add('is-active');
       activePanel.removeAttribute('hidden');
 
       var insertAnchor = activePanel;
@@ -251,11 +266,12 @@
         ? window.CourseEngineV2.renderTimelinePanelHtml
         : buildTimelinePanelFallback;
 
-      blk.nodes.forEach(function (nd) {
+      blk.nodes.forEach(function (nd, idx) {
         if (!nd || nd.id === activeId) return;
         var panel = document.createElement('div');
-        panel.className = 'v2-tl-panel';
+        panel.className = 'v2-tl-panel timeline-panel';
         panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('data-milestone-index', String(idx));
         panel.setAttribute('data-tl-panel', nd.id);
         panel.setAttribute('hidden', '');
         panel.innerHTML = renderPanel(nd);
@@ -469,7 +485,7 @@
       'card.querySelectorAll("[data-tl-node]").forEach(function(btn){btn.addEventListener("click",function(){',
       'var id=btn.getAttribute("data-tl-node");',
       'card.querySelectorAll("[data-tl-node]").forEach(function(x){var a=x===btn;x.classList.toggle("is-active",a);x.setAttribute("aria-selected",a?"true":"false");});',
-      'card.querySelectorAll("[data-tl-panel]").forEach(function(p){p.hidden=p.getAttribute("data-tl-panel")!==id;});',
+      'card.querySelectorAll("[data-tl-panel]").forEach(function(p){var a=p.getAttribute("data-tl-panel")===id;p.classList.toggle("is-active",a);p.hidden=!a;});',
       '});});});',
       'document.querySelectorAll(".v2-scoring-card").forEach(function(card){',
       'var meta={};try{meta=JSON.parse(card.getAttribute("data-scoring-meta")||"{}");}catch(e){return;}',

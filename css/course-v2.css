@@ -984,6 +984,10 @@ strong .ltr-term,
   padding: 16px;
 }
 
+.timeline-panel:not(.is-active) {
+  display: none;
+}
+
 .v2-tl-panel-head {
   display: flex;
   align-items: center;

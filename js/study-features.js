@@ -615,43 +615,396 @@ window.StudyFeatures = {
     this._activeMark = null;
   },
 
-  wrapRangeSafely(range, id, color) {
-    if (!range || range.collapsed) return null;
-    let root = range.commonAncestorContainer;
-    if (!root) return null;
-    if (root.nodeType !== Node.ELEMENT_NODE) root = root.parentNode;
-    if (!root) return null;
+  escapeAttrValue(val) {
+    return String(val || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  },
 
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
-    const targets = [];
+  getReadingRoot() {
+    return document.querySelector('#chapterContentArea, .chapter-content, #main-content');
+  },
+
+  resolveAnchorContainer(nodeOrEl, readingRoot) {
+    const root = readingRoot || this.getReadingRoot() || document.body;
+    const rawEl = nodeOrEl
+      ? (nodeOrEl.nodeType === Node.ELEMENT_NODE ? nodeOrEl : nodeOrEl.parentElement)
+      : null;
+
+    const findContained = (selector) => {
+      if (!rawEl || typeof rawEl.closest !== 'function') return null;
+      const found = rawEl.closest(selector);
+      if (!found) return null;
+      if (root && root !== document.body && !root.contains(found)) return null;
+      return found;
+    };
+
+    const secEl = findContained('[data-section-id]:not(button):not(a):not(svg), .section-card, .study-section, .chapter-section');
+    const secId = secEl ? (secEl.getAttribute('data-section-id') || secEl.id || '') : '';
+
+    const blkEl = findContained('[data-block-id]');
+    if (blkEl) {
+      return {
+        el: blkEl,
+        anchorType: 'block',
+        blockId: blkEl.getAttribute('data-block-id') || '',
+        sectionId: secId,
+        secEl
+      };
+    }
+
+    if (secEl) {
+      return {
+        el: secEl,
+        anchorType: 'section',
+        blockId: '',
+        sectionId: secId,
+        secEl
+      };
+    }
+
+    return {
+      el: root || document.body,
+      anchorType: 'chapter',
+      blockId: '',
+      sectionId: '',
+      secEl: null
+    };
+  },
+
+  buildTextMap(container) {
+    const segments = [];
+    const parts = [];
+    let total = 0;
+    if (!container) return { flatText: '', segments };
+
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
     let tn;
     while ((tn = walker.nextNode())) {
-      if (tn.parentElement && tn.parentElement.closest('mark.user-highlight, script, style')) continue;
-      const len = tn.nodeValue ? tn.nodeValue.length : 0;
-      if (!len) continue;
-      let sOff = 0;
-      let eOff = len;
-      try {
-        if (tn === range.startContainer) {
-          sOff = range.startOffset;
-        } else if (range.comparePoint(tn, len) === -1) {
-          continue;
+      if (tn.parentElement && tn.parentElement.closest('script, style')) continue;
+      const txt = tn.nodeValue || '';
+      if (!txt.length) continue;
+      segments.push({ node: tn, start: total, end: total + txt.length, length: txt.length });
+      parts.push(txt);
+      total += txt.length;
+    }
+
+    return { flatText: parts.join(''), segments };
+  },
+
+  domPointToFlatOffset(container, segments, node, offset) {
+    if (!segments || segments.length === 0) return 0;
+    if (node && node.nodeType === Node.TEXT_NODE) {
+      for (let i = 0; i < segments.length; i++) {
+        if (segments[i].node === node) {
+          return segments[i].start + Math.max(0, Math.min(offset, segments[i].length));
         }
-        if (tn === range.endContainer) {
-          eOff = range.endOffset;
-        } else if (range.comparePoint(tn, 0) === 1) {
-          continue;
+      }
+    }
+    if (!container || !node) return 0;
+    try {
+      const preRange = document.createRange();
+      preRange.setStart(container, 0);
+      preRange.setEnd(node, offset);
+      let acc = 0;
+      for (let i = 0; i < segments.length; i++) {
+        const seg = segments[i];
+        if (preRange.comparePoint(seg.node, seg.length) <= 0) {
+          acc = seg.end;
+        } else {
+          break;
         }
-      } catch (err) {
+      }
+      return acc;
+    } catch (err) {
+      return 0;
+    }
+  },
+
+  measureRangeInContainer(range, container) {
+    if (!range || !container) return null;
+    const map = this.buildTextMap(container);
+    if (!map.flatText) return null;
+
+    let rawStart = this.domPointToFlatOffset(container, map.segments, range.startContainer, range.startOffset);
+    let rawEnd = this.domPointToFlatOffset(container, map.segments, range.endContainer, range.endOffset);
+    if (rawEnd < rawStart) {
+      const tmp = rawStart;
+      rawStart = rawEnd;
+      rawEnd = tmp;
+    }
+    if (rawEnd <= rawStart) return null;
+
+    const rawSlice = map.flatText.slice(rawStart, rawEnd);
+    const leadMatch = rawSlice.match(/^\s*/);
+    const trailMatch = rawSlice.match(/\s*$/);
+    const leadWs = leadMatch ? leadMatch[0].length : 0;
+    const trailWs = trailMatch ? trailMatch[0].length : 0;
+
+    const startOffset = rawStart + leadWs;
+    const endOffset = rawEnd - trailWs;
+    if (endOffset <= startOffset) return null;
+
+    return {
+      startOffset,
+      endOffset,
+      exact: map.flatText.slice(startOffset, endOffset),
+      prefix: map.flatText.slice(Math.max(0, startOffset - 32), startOffset),
+      suffix: map.flatText.slice(endOffset, Math.min(map.flatText.length, endOffset + 32)),
+      flatText: map.flatText
+    };
+  },
+
+  scoreQuoteCandidate(flatText, candStart, candEnd, savedPrefix, savedSuffix) {
+    const p = (savedPrefix || '').slice(-32);
+    const s = (savedSuffix || '').slice(0, 32);
+    const candP = flatText.slice(Math.max(0, candStart - 32), candStart);
+    const candS = flatText.slice(candEnd, Math.min(flatText.length, candEnd + 32));
+
+    let pScore = 0;
+    if (p.length === 0 && candP.length === 0) {
+      pScore = 8;
+    } else if (p.length > 0 && candP.length > 0) {
+      const len = Math.min(p.length, candP.length);
+      let contig = 0;
+      let posMatches = 0;
+      let stillContig = true;
+      for (let i = 1; i <= len; i++) {
+        if (p[p.length - i] === candP[candP.length - i]) {
+          posMatches++;
+          if (stillContig) contig++;
+        } else {
+          stillContig = false;
+        }
+      }
+      pScore = contig * 2 + posMatches;
+    }
+
+    let sScore = 0;
+    if (s.length === 0 && candS.length === 0) {
+      sScore = 8;
+    } else if (s.length > 0 && candS.length > 0) {
+      const len = Math.min(s.length, candS.length);
+      let contig = 0;
+      let posMatches = 0;
+      let stillContig = true;
+      for (let i = 0; i < len; i++) {
+        if (s[i] === candS[i]) {
+          posMatches++;
+          if (stillContig) contig++;
+        } else {
+          stillContig = false;
+        }
+      }
+      sScore = contig * 2 + posMatches;
+    }
+
+    return pScore + sScore;
+  },
+
+  normalizeWithIndexMap(str, stripAllSpaceAndZwnj) {
+    const chars = [];
+    const origIndices = [];
+    let lastWasSpace = false;
+
+    for (let i = 0; i < str.length; i++) {
+      let ch = str[i];
+      if (ch === 'ي') ch = 'ی';
+      else if (ch === 'ك') ch = 'ک';
+
+      if (ch === '\u200B' || ch === '\u200D' || ch === '\u200E' || ch === '\u200F' || ch === '\uFEFF') {
         continue;
       }
+
+      if (stripAllSpaceAndZwnj) {
+        if (ch === '\u200C' || ch === '\u00A0' || /\s/.test(ch)) {
+          continue;
+        }
+        chars.push(ch);
+        origIndices.push(i);
+      } else {
+        if (ch === '\u00A0' || /\s/.test(ch)) {
+          if (!lastWasSpace && chars.length > 0) {
+            chars.push(' ');
+            origIndices.push(i);
+            lastWasSpace = true;
+          }
+          continue;
+        }
+        lastWasSpace = false;
+        chars.push(ch);
+        origIndices.push(i);
+      }
+    }
+
+    if (!stripAllSpaceAndZwnj && chars.length > 0 && chars[chars.length - 1] === ' ') {
+      chars.pop();
+      origIndices.pop();
+    }
+
+    return { norm: chars.join(''), origIndices };
+  },
+
+  resolveQuoteInFlatText(flatText, h) {
+    const exact = (h && (h.exact || h.text)) || '';
+    if (!exact || !flatText) return null;
+
+    const savedPrefix = typeof h.prefix === 'string' ? h.prefix : '';
+    const savedSuffix = typeof h.suffix === 'string' ? h.suffix : '';
+    const hasOffsets = typeof h.startOffset === 'number' &&
+      typeof h.endOffset === 'number' &&
+      Number.isFinite(h.startOffset) &&
+      Number.isFinite(h.endOffset);
+
+    // 1. Fast exact hit with context verification
+    if (
+      hasOffsets &&
+      h.startOffset >= 0 &&
+      h.endOffset > h.startOffset &&
+      h.endOffset <= flatText.length &&
+      flatText.slice(h.startOffset, h.endOffset) === exact
+    ) {
+      const actP = flatText.slice(Math.max(0, h.startOffset - 32), h.startOffset);
+      const actS = flatText.slice(h.endOffset, Math.min(flatText.length, h.endOffset + 32));
+      const pLen = Math.min(actP.length, savedPrefix.length, 32);
+      const sLen = Math.min(actS.length, savedSuffix.length, 32);
+      const pOk = !savedPrefix
+        ? (h.anchorVersion === 2 ? actP.length === 0 : true)
+        : (pLen > 0 ? actP.slice(-pLen) === savedPrefix.slice(-pLen) : actP.length === 0);
+      const sOk = !savedSuffix
+        ? (h.anchorVersion === 2 ? actS.length === 0 : true)
+        : (sLen > 0 ? actS.slice(0, sLen) === savedSuffix.slice(0, sLen) : actS.length === 0);
+
+      if (pOk && sOk) {
+        return { start: h.startOffset, end: h.endOffset, exactMatch: true };
+      }
+    }
+
+    // 2. Collect ALL exact occurrences in flatText
+    const candidates = [];
+    const seen = new Set();
+    let idx = flatText.indexOf(exact);
+    while (idx !== -1) {
+      const end = idx + exact.length;
+      const key = idx + ':' + end;
+      if (!seen.has(key)) {
+        seen.add(key);
+        candidates.push({ start: idx, end, fallback: false });
+      }
+      idx = flatText.indexOf(exact, idx + 1);
+    }
+
+    // 3. Whitespace / ZWNJ-tolerant fallback when exact string did not match
+    let usedFallback = false;
+    if (candidates.length === 0) {
+      const collectNormalized = (stripAll) => {
+        const hay = this.normalizeWithIndexMap(flatText, stripAll);
+        const needle = this.normalizeWithIndexMap(exact, stripAll).norm;
+        if (!needle) return;
+        let mIdx = hay.norm.indexOf(needle);
+        while (mIdx !== -1) {
+          const origStart = hay.origIndices[mIdx];
+          const origEnd = hay.origIndices[mIdx + needle.length - 1] + 1;
+          if (origEnd > origStart && (origEnd - origStart) <= exact.length * 2 + 16) {
+            const key = origStart + ':' + origEnd;
+            if (!seen.has(key)) {
+              seen.add(key);
+              candidates.push({ start: origStart, end: origEnd, fallback: true });
+            }
+          }
+          mIdx = hay.norm.indexOf(needle, mIdx + 1);
+        }
+      };
+
+      collectNormalized(false);
+      if (candidates.length === 0) {
+        collectNormalized(true);
+      }
+      usedFallback = candidates.length > 0;
+    }
+
+    if (candidates.length === 0) return null;
+
+    // 4. Score candidates by 32-char prefix/suffix match; break ties ONLY by proximity to startOffset
+    const pNorm = usedFallback ? this.normalizeWithIndexMap(savedPrefix, true).norm : '';
+    const sNorm = usedFallback ? this.normalizeWithIndexMap(savedSuffix, true).norm : '';
+
+    let best = null;
+    let bestScore = -1;
+    let bestFallbackScore = -1;
+    let bestDist = Infinity;
+
+    for (let i = 0; i < candidates.length; i++) {
+      const c = candidates[i];
+      const sc = this.scoreQuoteCandidate(flatText, c.start, c.end, savedPrefix, savedSuffix);
+      let fbSc = 0;
+      if (usedFallback) {
+        const cP = this.normalizeWithIndexMap(flatText.slice(Math.max(0, c.start - 48), c.start), true).norm;
+        const cS = this.normalizeWithIndexMap(flatText.slice(c.end, Math.min(flatText.length, c.end + 48)), true).norm;
+        fbSc = this.scoreQuoteCandidate(cP + cS, cP.length, cP.length, pNorm, sNorm);
+      }
+      const dist = hasOffsets ? Math.abs(c.start - h.startOffset) : c.start;
+
+      if (
+        sc > bestScore ||
+        (sc === bestScore && fbSc > bestFallbackScore) ||
+        (sc === bestScore && fbSc === bestFallbackScore && dist < bestDist)
+      ) {
+        best = c;
+        bestScore = sc;
+        bestFallbackScore = fbSc;
+        bestDist = dist;
+      }
+    }
+
+    return best ? {
+      start: best.start,
+      end: best.end,
+      exactMatch: flatText.slice(best.start, best.end) === exact
+    } : null;
+  },
+
+  wrapSpanInContainer(container, start, end, id, color) {
+    if (!container || end <= start) return null;
+
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
+    const targets = [];
+    let pos = 0;
+    let tn;
+
+    while ((tn = walker.nextNode())) {
+      if (tn.parentElement && tn.parentElement.closest('script, style')) continue;
+      const len = tn.nodeValue ? tn.nodeValue.length : 0;
+      if (!len) continue;
+
+      const nodeStart = pos;
+      const nodeEnd = pos + len;
+      pos = nodeEnd;
+
+      if (nodeEnd <= start) continue;
+      if (nodeStart >= end) break;
+
+      // Never nest <mark.user-highlight>, but pos already advanced over its text!
+      if (tn.parentElement && tn.parentElement.closest('mark.user-highlight')) continue;
+
+      const sOff = Math.max(0, start - nodeStart);
+      const eOff = Math.min(len, end - nodeStart);
       if (eOff <= sOff) continue;
-      if (tn.nodeValue.slice(sOff, eOff).trim().length === 0) continue;
+
+      const slice = tn.nodeValue.slice(sOff, eOff);
+      if (
+        slice.trim().length === 0 &&
+        (/[\r\n\t]/.test(slice) || (tn.parentElement && /^(UL|OL|TABLE|TBODY|THEAD|TFOOT|TR|SECTION|ARTICLE|MAIN|NAV|HEADER|FOOTER|DIV)$/i.test(tn.parentElement.tagName)))
+      ) {
+        continue;
+      }
+
       targets.push({ tn, sOff, eOff });
     }
 
+    if (targets.length === 0) return null;
+
     let firstMark = null;
-    for (const item of targets) {
+    for (let i = targets.length - 1; i >= 0; i--) {
+      const item = targets[i];
       const node = item.tn;
       if (!node.parentNode) continue;
       if (item.eOff < node.nodeValue.length) node.splitText(item.eOff);
@@ -664,15 +1017,47 @@ window.StudyFeatures = {
       mid.parentNode.insertBefore(mark, mid);
       mark.appendChild(mid);
       this.attachMarkEvents(mark);
-      if (!firstMark) firstMark = mark;
+      firstMark = mark;
     }
+
     return firstMark;
+  },
+
+  unwrapHighlightMarks(marks) {
+    const parentsToNormalize = new Set();
+    const arr = Array.isArray(marks) ? marks : Array.from(marks || []);
+    arr.forEach(seg => {
+      if (!seg) return;
+      const parent = seg.parentNode;
+      const block = seg.closest ? seg.closest('[data-block-id], [data-section-id]:not(button):not(a):not(svg), .section-card, .study-section, .chapter-section, p, li') : null;
+      if (parent) {
+        parentsToNormalize.add(parent);
+        while (seg.firstChild) parent.insertBefore(seg.firstChild, seg);
+        parent.removeChild(seg);
+      }
+      if (block) parentsToNormalize.add(block);
+    });
+    parentsToNormalize.forEach(el => {
+      if (el && typeof el.normalize === 'function') el.normalize();
+    });
+  },
+
+  wrapRangeSafely(range, id, color) {
+    if (!range || range.collapsed) return null;
+    let root = range.commonAncestorContainer;
+    if (!root) return null;
+    if (root.nodeType !== Node.ELEMENT_NODE) root = root.parentNode;
+    if (!root) return null;
+
+    const measured = this.measureRangeInContainer(range, root);
+    if (!measured) return null;
+    return this.wrapSpanInContainer(root, measured.startOffset, measured.endOffset, id, color);
   },
 
   recolorHighlightMark(mark, color, opts) {
     if (!mark) return false;
     const id = mark.getAttribute('data-id');
-    document.querySelectorAll(`mark.user-highlight[data-id="${id}"]`).forEach(m => {
+    document.querySelectorAll(`mark.user-highlight[data-id="${this.escapeAttrValue(id)}"]`).forEach(m => {
       m.setAttribute('data-color', color);
     });
     const highlights = this.getHighlights();
@@ -688,18 +1073,17 @@ window.StudyFeatures = {
   },
 
   createHighlightFromRange(range, color, opts) {
-    if (!range) return null;
-    const text = range.toString().trim();
-    if (!text) return null;
+    if (!range || range.collapsed) return null;
+
+    const readingRoot = this.getReadingRoot() || document.body;
+    const anchor = this.resolveAnchorContainer(range.commonAncestorContainer, readingRoot);
+    const measured = this.measureRangeInContainer(range, anchor.el);
+    if (!measured || !measured.exact) return null;
 
     const highlightId = 'hl_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
     const chapterId = window.appState ? window.appState.activeChapterId : 'ch-27';
 
-    // Find section and context
-    const container = range.commonAncestorContainer;
-    const element = container.nodeType === Node.ELEMENT_NODE ? container : container.parentElement;
-    const secEl = element ? (element.closest('.study-section') || element.closest('.chapter-section')) : null;
-    const secId = secEl ? secEl.id : '';
+    const secEl = anchor.secEl;
     const secHeadingEl = secEl ? secEl.querySelector('h2, h3') : null;
     const secTitle = (secHeadingEl && secHeadingEl.textContent) ? secHeadingEl.textContent.trim() : '';
 
@@ -707,15 +1091,15 @@ window.StudyFeatures = {
     const chObj = chapters.find(c => c.id === chapterId);
     const chapterTitle = chObj ? (chObj.title || `فصل ${chObj.number}`) : chapterId;
 
-    const block = element ? (element.closest('p, li, h1, h2, h3, h4, div.study-section') || element) : document.body;
-    const fullText = block.textContent || '';
-    const textIdx = fullText.indexOf(text);
-    const prefix = textIdx > 0 ? fullText.substring(Math.max(0, textIdx - 40), textIdx) : '';
-    const suffix = textIdx >= 0 ? fullText.substring(textIdx + text.length, textIdx + text.length + 40) : '';
-
     let mark = null;
     try {
-      mark = this.wrapRangeSafely(range, highlightId, color || 'yellow');
+      mark = this.wrapSpanInContainer(
+        anchor.el,
+        measured.startOffset,
+        measured.endOffset,
+        highlightId,
+        color || 'yellow'
+      );
     } catch (err) {
       console.warn('Could not wrap range safely in mark:', err);
     }
@@ -726,19 +1110,26 @@ window.StudyFeatures = {
     highlights.push({
       id: highlightId,
       chapterId,
-      sectionId: secId,
+      sectionId: anchor.sectionId,
+      blockId: anchor.blockId,
+      anchorType: anchor.anchorType,
+      anchorVersion: 2,
       sectionTitle: secTitle,
       chapterTitle,
       color: color || 'yellow',
-      text,
-      prefix,
-      suffix,
+      text: measured.exact,
+      exact: measured.exact,
+      prefix: measured.prefix,
+      suffix: measured.suffix,
+      startOffset: measured.startOffset,
+      endOffset: measured.endOffset,
       createdAt: Date.now()
     });
     this.saveHighlights(highlights);
 
-    if (this.isExamCramModeActive() && block) {
-      block.classList.add('cram-keep-visible');
+    const cramTarget = anchor.el && anchor.el.closest ? (anchor.el.closest('p, li') || anchor.el) : anchor.el;
+    if (this.isExamCramModeActive() && cramTarget) {
+      cramTarget.classList.add('cram-keep-visible');
     }
 
     if ((!opts || !opts.silent) && typeof window.showToast === 'function') {
@@ -751,16 +1142,12 @@ window.StudyFeatures = {
   deleteHighlightMark(mark, opts) {
     if (!mark) return false;
     const id = mark.getAttribute('data-id');
-    const segs = id ? Array.from(document.querySelectorAll(`mark.user-highlight[data-id="${id}"]`)) : [mark];
+    const segs = id
+      ? Array.from(document.querySelectorAll(`mark.user-highlight[data-id="${this.escapeAttrValue(id)}"]`))
+      : [mark];
     if (segs.length === 0) segs.push(mark);
-    segs.forEach(seg => {
-      const parent = seg.parentNode;
-      if (parent) {
-        while (seg.firstChild) parent.insertBefore(seg.firstChild, seg);
-        parent.removeChild(seg);
-        parent.normalize();
-      }
-    });
+
+    this.unwrapHighlightMarks(segs);
 
     const highlights = this.getHighlights().filter(h => h.id !== id);
     this.saveHighlights(highlights);
@@ -810,15 +1197,9 @@ window.StudyFeatures = {
   },
 
   deleteHighlightById(id) {
-    // If marks currently in active DOM, unwrap all segments
-    document.querySelectorAll(`mark.user-highlight[data-id="${id}"]`).forEach(mark => {
-      const parent = mark.parentNode;
-      if (parent) {
-        while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
-        parent.removeChild(mark);
-        parent.normalize();
-      }
-    });
+    // If marks currently in active DOM, unwrap all segments and normalize
+    const segs = Array.from(document.querySelectorAll(`mark.user-highlight[data-id="${this.escapeAttrValue(id)}"]`));
+    this.unwrapHighlightMarks(segs);
 
     const highlights = this.getHighlights().filter(h => h.id !== id);
     this.saveHighlights(highlights);
@@ -841,74 +1222,56 @@ window.StudyFeatures = {
 
   findTextRange(root, text, prefix, suffix) {
     if (!root || !text) return null;
+    const map = this.buildTextMap(root);
+    const resolved = this.resolveQuoteInFlatText(map.flatText, {
+      exact: text,
+      text,
+      prefix,
+      suffix
+    });
+    if (!resolved) return null;
 
-    const blocks = Array.from(root.querySelectorAll('p, li, h1, h2, h3, h4, .callout-content, td, div.study-section'));
-    if (blocks.length === 0) blocks.push(root);
-
-    let bestBlock = null;
-    let bestOffset = -1;
-    let bestScore = -1;
-
-    for (const block of blocks) {
-      const content = block.textContent || '';
-      let idx = content.indexOf(text);
-      while (idx !== -1) {
-        let score = 0;
-        if (prefix) {
-          const blockPrefix = content.substring(Math.max(0, idx - prefix.length), idx);
-          if (prefix.endsWith(blockPrefix) || blockPrefix.endsWith(prefix.slice(-15))) score += 2;
-        }
-        if (suffix) {
-          const blockSuffix = content.substring(idx + text.length, idx + text.length + suffix.length);
-          if (suffix.startsWith(blockSuffix) || blockSuffix.startsWith(suffix.slice(0, 15))) score += 2;
-        }
-        if (score > bestScore) {
-          bestScore = score;
-          bestBlock = block;
-          bestOffset = idx;
-        }
-        idx = content.indexOf(text, idx + 1);
-      }
-    }
-
-    if (!bestBlock || bestOffset === -1) return null;
-
-    const walker = document.createTreeWalker(bestBlock, NodeFilter.SHOW_TEXT, null, false);
-    let currentPos = 0;
     let startNode = null;
     let startOffset = 0;
     let endNode = null;
     let endOffset = 0;
-    const targetStart = bestOffset;
-    const targetEnd = bestOffset + text.length;
-
-    let node = walker.nextNode();
-    while (node) {
-      if (node.parentElement && node.parentElement.closest('mark.user-highlight')) {
-        node = walker.nextNode();
-        continue;
+    for (let i = 0; i < map.segments.length; i++) {
+      const seg = map.segments[i];
+      if (!startNode && seg.end > resolved.start) {
+        startNode = seg.node;
+        startOffset = resolved.start - seg.start;
       }
-      const len = node.nodeValue.length;
-      if (!startNode && currentPos + len > targetStart) {
-        startNode = node;
-        startOffset = targetStart - currentPos;
-      }
-      if (startNode && currentPos + len >= targetEnd) {
-        endNode = node;
-        endOffset = targetEnd - currentPos;
+      if (startNode && seg.end >= resolved.end) {
+        endNode = seg.node;
+        endOffset = resolved.end - seg.start;
         break;
       }
-      currentPos += len;
-      node = walker.nextNode();
     }
+    if (!startNode || !endNode) return null;
 
-    if (startNode && endNode) {
-      const range = document.createRange();
-      range.setStart(startNode, startOffset);
-      range.setEnd(endNode, endOffset);
-      return range;
+    const range = document.createRange();
+    range.setStart(startNode, startOffset);
+    range.setEnd(endNode, endOffset);
+    return range;
+  },
+
+  getContainerDepth(el) {
+    let d = 0;
+    let cur = el;
+    while (cur && cur.parentElement) {
+      d++;
+      cur = cur.parentElement;
     }
+    return d;
+  },
 
+  findSegmentEndpoint(segments, flatPos, isEnd) {
+    for (let i = 0; i < segments.length; i++) {
+      const seg = segments[i];
+      if (isEnd ? seg.end >= flatPos : seg.end > flatPos) {
+        return seg.node;
+      }
+    }
     return null;
   },
 
@@ -919,29 +1282,159 @@ window.StudyFeatures = {
       if (!Array.isArray(allHighlights) || allHighlights.length === 0) return;
 
       const highlights = allHighlights.filter(
-        h => h && typeof h === 'object' && h.chapterId === chapterId && h.id && h.text
+        h => h && typeof h === 'object' && h.chapterId === chapterId && h.id && (h.exact || h.text)
       );
       if (highlights.length === 0) return;
 
-      const container = document.querySelector('#chapterContentArea, .chapter-content, #main-content');
+      const container = this.getReadingRoot();
       if (!container || !container.innerHTML || container.innerHTML.trim().length === 0) return;
+
+      // Phase 1: Resolve ALL highlight spans against pure text BEFORE any DOM mutation
+      const mapCache = new Map();
+      const getMap = (el) => {
+        if (!mapCache.has(el)) mapCache.set(el, this.buildTextMap(el));
+        return mapCache.get(el);
+      };
+
+      const buckets = new Map();
+      let didHeal = false;
 
       highlights.forEach(h => {
         try {
-          if (document.querySelector(`mark.user-highlight[data-id="${h.id}"]`)) return;
+          if (document.querySelector(`mark.user-highlight[data-id="${this.escapeAttrValue(h.id)}"]`)) return;
 
-          const searchRoot = h.sectionId ? (document.getElementById(h.sectionId) || container) : container;
-          const range = this.findTextRange(searchRoot, h.text, h.prefix, h.suffix);
-          if (range) {
-            try {
-              this.wrapRangeSafely(range, h.id, h.color || 'yellow');
-            } catch (err) {
-              console.warn('Reapply highlight error:', h.id, err);
+          const candidates = [];
+          if (h.blockId) {
+            const blk = container.querySelector(`[data-block-id="${this.escapeAttrValue(h.blockId)}"]`);
+            if (blk) candidates.push(blk);
+          }
+          if (h.sectionId) {
+            const escSec = this.escapeAttrValue(h.sectionId);
+            const sec = container.querySelector(`[data-section-id="${escSec}"]:not(button):not(a):not(svg)`) ||
+              document.getElementById(h.sectionId);
+            if (sec && (sec === container || container.contains(sec)) && candidates.indexOf(sec) === -1) {
+              candidates.push(sec);
             }
           }
+          if (candidates.indexOf(container) === -1) {
+            candidates.push(container);
+          }
+
+          let resolved = null;
+          let targetEl = null;
+          for (let i = 0; i < candidates.length; i++) {
+            const candEl = candidates[i];
+            const candMap = getMap(candEl);
+            const hit = this.resolveQuoteInFlatText(candMap.flatText, h);
+            if (hit) {
+              resolved = hit;
+              targetEl = candEl;
+              break;
+            }
+          }
+          if (!resolved || !targetEl) return;
+
+          // Refine to smallest stable container ([data-block-id], falling back to [data-section-id] / .section-card)
+          let targetMap = getMap(targetEl);
+          const sNode = this.findSegmentEndpoint(targetMap.segments, resolved.start, false);
+          const eNode = this.findSegmentEndpoint(targetMap.segments, resolved.end, true);
+          if (sNode && eNode) {
+            const sAnchor = this.resolveAnchorContainer(sNode, container);
+            const eAnchor = this.resolveAnchorContainer(eNode, container);
+            if (
+              sAnchor.el === eAnchor.el &&
+              sAnchor.el !== targetEl &&
+              targetEl.contains(sAnchor.el) &&
+              (sAnchor.anchorType === 'block' || targetEl === container)
+            ) {
+              const refinedMap = getMap(sAnchor.el);
+              const r = document.createRange();
+              const sSeg = targetMap.segments.find(seg => seg.node === sNode);
+              const eSeg = targetMap.segments.find(seg => seg.node === eNode);
+              if (sSeg && eSeg) {
+                r.setStart(sNode, resolved.start - sSeg.start);
+                r.setEnd(eNode, resolved.end - eSeg.start);
+                const refinedMeasured = this.measureRangeInContainer(r, sAnchor.el);
+                if (refinedMeasured && refinedMeasured.exact) {
+                  targetEl = sAnchor.el;
+                  targetMap = refinedMap;
+                  resolved = {
+                    start: refinedMeasured.startOffset,
+                    end: refinedMeasured.endOffset,
+                    exactMatch: true
+                  };
+                }
+              }
+            }
+          }
+
+          // Auto-heal drifted or legacy highlight entries in-place without deleting
+          const anchorMeta = this.resolveAnchorContainer(targetEl, container);
+          const matchedExact = targetMap.flatText.slice(resolved.start, resolved.end);
+          const matchedPrefix = targetMap.flatText.slice(Math.max(0, resolved.start - 32), resolved.start);
+          const matchedSuffix = targetMap.flatText.slice(resolved.end, Math.min(targetMap.flatText.length, resolved.end + 32));
+
+          if (
+            h.anchorVersion !== 2 ||
+            h.startOffset !== resolved.start ||
+            h.endOffset !== resolved.end ||
+            h.exact !== matchedExact ||
+            h.text !== matchedExact ||
+            h.prefix !== matchedPrefix ||
+            h.suffix !== matchedSuffix ||
+            (h.blockId || '') !== anchorMeta.blockId ||
+            (h.anchorType || '') !== anchorMeta.anchorType ||
+            (!h.sectionId && anchorMeta.sectionId)
+          ) {
+            h.exact = matchedExact;
+            h.text = matchedExact;
+            h.prefix = matchedPrefix;
+            h.suffix = matchedSuffix;
+            h.startOffset = resolved.start;
+            h.endOffset = resolved.end;
+            h.blockId = anchorMeta.blockId;
+            if (anchorMeta.sectionId) h.sectionId = anchorMeta.sectionId;
+            h.anchorType = anchorMeta.anchorType;
+            h.anchorVersion = 2;
+            didHeal = true;
+          }
+
+          if (!buckets.has(targetEl)) buckets.set(targetEl, []);
+          buckets.get(targetEl).push({
+            highlight: h,
+            start: resolved.start,
+            end: resolved.end
+          });
         } catch (itemErr) {
           console.warn('Reapply single highlight warning:', itemErr);
         }
+      });
+
+      if (didHeal) {
+        this.saveHighlights(allHighlights);
+      }
+
+      // Phase 2: Wrap ALL resolved spans in STRICT REVERSE ORDER (descending startOffset)
+      const sortedContainers = Array.from(buckets.keys()).sort(
+        (a, b) => this.getContainerDepth(b) - this.getContainerDepth(a)
+      );
+
+      sortedContainers.forEach(targetEl => {
+        const spans = buckets.get(targetEl);
+        spans.sort((a, b) => (b.start - a.start) || (a.end - b.end));
+        spans.forEach(span => {
+          try {
+            this.wrapSpanInContainer(
+              targetEl,
+              span.start,
+              span.end,
+              span.highlight.id,
+              span.highlight.color || 'yellow'
+            );
+          } catch (err) {
+            console.warn('Reapply highlight error:', span.highlight.id, err);
+          }
+        });
       });
 
       if (this.isExamCramModeActive()) {
@@ -1233,11 +1726,42 @@ window.StudyFeatures = {
     this.closeHighlightsModal();
 
     const doScroll = () => {
-      const mark = document.querySelector(`mark.user-highlight[data-id="${hlId}"]`);
+      const mark = document.querySelector(`mark.user-highlight[data-id="${this.escapeAttrValue(hlId)}"]`);
       if (mark) {
-        mark.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        mark.classList.add('highlight-jump-pulse');
-        setTimeout(() => mark.classList.remove('highlight-jump-pulse'), 2500);
+        let cur = mark;
+        while (cur && cur !== document.body) {
+          if (cur.tagName === 'DETAILS') {
+            cur.open = true;
+          }
+          if (
+            cur.classList &&
+            (cur.classList.contains('timeline-panel') || cur.classList.contains('v2-tl-panel')) &&
+            !cur.classList.contains('is-active')
+          ) {
+            const card = cur.closest ? (cur.closest('.v2-timeline-card, .timeline-card') || cur.parentElement) : cur.parentElement;
+            const mIdx = cur.getAttribute('data-milestone-index');
+            const tlId = cur.getAttribute('data-tl-panel');
+            const tabBtn = card && (
+              (mIdx !== null ? card.querySelector(`[data-tl-node][data-milestone-index="${this.escapeAttrValue(mIdx)}"], button[data-milestone-index="${this.escapeAttrValue(mIdx)}"]`) : null) ||
+              (tlId ? card.querySelector(`[data-tl-node="${this.escapeAttrValue(tlId)}"]`) : null)
+            );
+            if (tabBtn) {
+              tabBtn.click();
+            } else if (card) {
+              card.querySelectorAll('.timeline-panel, .v2-tl-panel').forEach(p => {
+                p.classList.toggle('is-active', p === cur);
+              });
+            } else {
+              cur.classList.add('is-active');
+            }
+          }
+          cur = cur.parentElement;
+        }
+        requestAnimationFrame(() => {
+          mark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          mark.classList.add('highlight-jump-pulse');
+          setTimeout(() => mark.classList.remove('highlight-jump-pulse'), 2500);
+        });
       } else if (sectionId && window.AppNavigation) {
         window.AppNavigation.scrollToSection(sectionId);
       }
@@ -1256,14 +1780,7 @@ window.StudyFeatures = {
 
     localStorage.removeItem(this.STORAGE_KEY_HIGHLIGHTS);
 
-    document.querySelectorAll('mark.user-highlight').forEach(mark => {
-      const parent = mark.parentNode;
-      if (parent) {
-        while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
-        parent.removeChild(mark);
-        parent.normalize();
-      }
-    });
+    this.unwrapHighlightMarks(document.querySelectorAll('mark.user-highlight'));
 
     this.updateHighlightsBadge();
     this.renderHighlightsModalList();
