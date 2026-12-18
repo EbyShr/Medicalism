@@ -2538,6 +2538,14 @@
   border-color: #0ea5e9;
 }
 
+.quiz-card-demography {
+  border-color: rgba(13, 148, 136, 0.3);
+}
+
+.quiz-card-demography:hover {
+  border-color: #0d9488;
+}
+
 /* ==========================================================================
    ADVANCED MEDICAL QUESTION BANK (UWorld / Amboss Features)
    ========================================================================== */

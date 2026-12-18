@@ -1,0 +1,16 @@
+{
+  "ch01": {
+    "id": "demography-ch01",
+    "slug": "ch01",
+    "order": 17,
+    "title": "فصل 17: بهداشت و سلامت روان در جامعه و شبکه مراقبت‌های بهداشتی اولیه",
+    "shortTitle": "سلامت روان",
+    "badge": "32 سوال",
+    "totalQuestions": 32,
+    "estimatedMinutes": 32,
+    "fileUrl": "./data/quizzes/demography_ch01_quiz.json",
+    "dataScript": "./data/quizzes/demography_ch01_data.js?v=20261218",
+    "globalVar": "DEMOGRAPHY_CH01_DATA",
+    "description": "مجموعه 32 سوال تحلیلی و محاسباتی مبحث «سلامت روان» بر اساس اسلایدها و ویس آموزشی گروه پزشکی اجتماعی (دکتر ملیحه فرید)."
+  }
+}

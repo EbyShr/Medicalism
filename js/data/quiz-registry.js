@@ -455,6 +455,38 @@
           description: 'مجموعه سوالات تحلیلی جراحی قفسه سینه و قلب بر اساس رفرنس لارنس شامل سرطان ریه، توده‌های مدیاستن و تیموما، پنوموتوراکس و پلورال افیوژن، تومورهای جدار سینه، CABG و مطالعه SYNTAX، بای‌پس قلبی-ریوی و کاردیوپلژی، بیماری‌های دریچه‌ای (عمل Ross و پروتزها)، نقایص مادرزادی (ASD, VSD, فالوت)، حمایت مکانیکی IABP و دیسکسیون آئورت.'
         }
       ]
+    },
+    {
+      id: 'demography',
+      title: 'بانک جامع سوالات اصول جمعیت‌شناسی و سلامت جمعیت',
+      shortTitle: 'اصول جمعیت‌شناسی',
+      category: 'اصول جمعیت‌شناسی',
+      categoryColor: '#0d9488',
+      description: 'مجموعه سوالات تحلیلی و محاسباتی اصول جمعیت‌شناسی و پزشکی اجتماعی؛ شامل شاخص‌های جمعیتی، سلامت خانواده، مادران، کودکان، میانسالان، سالمندان و بهداشت روان در شبکه PHC.',
+      chapters: [
+        {
+          id: 'demography-all',
+          title: 'همه مباحث (آزمون جامع اصول جمعیت‌شناسی)',
+          shortTitle: 'آزمون جامع جمعیت‌شناسی',
+          badge: "32 سوال",
+          totalQuestions: 32,
+          estimatedMinutes: 32,
+          isAll: true
+        },
+        {
+          id: "demography-ch01",
+          title: "فصل 17: بهداشت و سلامت روان در جامعه و شبکه مراقبت‌های بهداشتی اولیه",
+          shortTitle: "سلامت روان",
+          badge: "32 سوال",
+          totalQuestions: 32,
+          estimatedMinutes: 32,
+          fileUrl: "./data/quizzes/demography_ch01_quiz.json",
+          dataScript: "./data/quizzes/demography_ch01_data.js?v=20261218",
+          globalVar: "DEMOGRAPHY_CH01_DATA",
+          fallbackQuestions: (typeof window !== 'undefined' && Array.isArray(window.DEMOGRAPHY_CH01_DATA)) ? window.DEMOGRAPHY_CH01_DATA : [],
+          description: "مجموعه 32 سوال تحلیلی و محاسباتی مبحث «سلامت روان» بر اساس اسلایدها و ویس آموزشی گروه پزشکی اجتماعی (دکتر ملیحه فرید)."
+        }
+      ]
     }
   ];
 
@@ -664,7 +696,7 @@
           if (!item.chapterId) item.chapterId = quizId;
           if (!item.globalId) {
             const idStr = String(item.id || '');
-            if (idStr.startsWith('surg_') || idStr.startsWith('ncd_') || idStr.startsWith('rad_')) {
+            if (idStr.startsWith('surg_') || idStr.startsWith('ncd_') || idStr.startsWith('rad_') || idStr.startsWith('demo_')) {
               item.globalId = idStr;
             } else {
               item.globalId = `${quizId}_q${item.id || (idx + 1)}`;

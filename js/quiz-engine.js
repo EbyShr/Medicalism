@@ -328,9 +328,10 @@
                 flaggedQuestionsMap.set(gKey, { ...q, chapterId: ch.id, chapterTitle: ch.shortTitle || ch.title });
               }
 
+              const isPrefixedId = typeof q.id === 'string' && (q.id.startsWith('surg_') || q.id.startsWith('demo_') || q.id.startsWith('ncd_') || q.id.startsWith('rad_'));
               const userAns = chAnswers[gKey] ?? chAnswers[q.id] ?? chAnswers[String(q.id)] ??
-                globalAnswers[gKey] ?? (typeof q.id === 'string' && q.id.startsWith('surg_') ? globalAnswers[q.id] : undefined) ??
-                allAnswers[gKey] ?? (typeof q.id === 'string' && q.id.startsWith('surg_') ? allAnswers[q.id] : undefined);
+                globalAnswers[gKey] ?? (isPrefixedId ? globalAnswers[q.id] : undefined) ??
+                allAnswers[gKey] ?? (isPrefixedId ? allAnswers[q.id] : undefined);
 
               if (userAns !== undefined && userAns !== null && !seenKeys.has(gKey)) {
                 const isCorrect = q.correct_answer ? (userAns === q.correct_answer) : true;
@@ -533,6 +534,13 @@
       const ncdIndividual = (ncdQuiz && ncdQuiz.chapters && ncdQuiz.chapters.filter(c => !c.isAll)) || [];
       const ncdChaptersCount = ncdIndividual.length;
 
+      const reviewCourseId = (this.currentQuiz && (this.currentQuiz.parentQuizId || this.currentQuiz.id)) || this.currentCourseId || '';
+      const reviewHeaderTitle = reviewCourseId === 'surgery'
+        ? 'پاسخ تشریحی، مستندات علمی و درسنامه بالینی لارنس'
+        : reviewCourseId === 'demography'
+          ? 'پاسخ تشریحی، منطق جمعیت‌شناختی و نکات امتحانی'
+          : 'پاسخ تشریحی، مستندات علمی و نکات کلیدی';
+
       let html = '';
 
       // Card 1: NCD Question Bank
@@ -621,6 +629,60 @@
               <div>
                 <button type="button" class="btn-open-course" style="background: linear-gradient(135deg, #e11d48, #be123c);" onclick="window.medicalQuiz.openCourseTopics('${surgQuiz.id}')">
                   <span>مشاهده سرفصل‌ها و ورود به آزمون جراحی</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Card 2.5: Demography (اصول جمعیت‌شناسی)
+      const demoQuiz = quizzes.find(q => q.id === 'demography');
+      if (demoQuiz) {
+        const demoIndividual = (demoQuiz.chapters && demoQuiz.chapters.filter(c => !c.isAll)) || [];
+        const demoChaptersCount = demoIndividual.length;
+        const demoTotalQuestions = demoQuiz.totalQuestions || 0;
+        const demoBadge = demoQuiz.badge || `${this.toPersianDigits(demoTotalQuestions)} سوال در ${this.toPersianDigits(demoChaptersCount)} مبحث`;
+
+        html += `
+          <div class="quiz-card quiz-card-demography" data-quiz-id="${demoQuiz.id}">
+            <div>
+              <div class="quiz-card-header">
+                <span class="quiz-card-category" style="color: #0d9488; background: rgba(13, 148, 136, 0.12);">
+                  ${demoQuiz.category || 'اصول جمعیت‌شناسی'}
+                </span>
+                <span class="quiz-card-badge" style="background: rgba(13, 148, 136, 0.08); color: #0d9488; border-color: rgba(13, 148, 136, 0.25);">
+                  ${this.toPersianDigits(demoBadge)}
+                </span>
+              </div>
+              <h3 class="quiz-card-title">${demoQuiz.title}</h3>
+              <p class="quiz-card-desc">${demoQuiz.description}</p>
+            </div>
+            <div>
+              <div class="quiz-card-meta">
+                <div class="quiz-card-meta-item">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                  <span>${this.toPersianDigits(demoChaptersCount)} فصل و مبحث اصول جمعیت‌شناسی</span>
+                </div>
+                <div class="quiz-card-meta-item">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span>حالت آموزشی و شبیه‌ساز رسمی</span>
+                </div>
+              </div>
+              <div>
+                <button type="button" class="btn-open-course" style="background: linear-gradient(135deg, #0d9488, #0f766e);" onclick="window.medicalQuiz.openCourseTopics('${demoQuiz.id}')">
+                  <span>مشاهده سرفصل‌ها و ورود به آزمون جمعیت‌شناسی</span>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                     <polyline points="15 18 9 12 15 6"></polyline>
                   </svg>
@@ -831,10 +893,10 @@
         if (questions.length > 0) {
           questions.forEach(q => {
             const qKey = q.globalId || `${ch.id}_${q.id}`;
-            const isSurgId = typeof q.id === 'string' && q.id.startsWith('surg_');
+            const isPrefixedId = typeof q.id === 'string' && (q.id.startsWith('surg_') || q.id.startsWith('demo_') || q.id.startsWith('ncd_') || q.id.startsWith('rad_'));
             const ans = chAnswers[qKey] ?? chAnswers[q.id] ?? chAnswers[String(q.id)] ??
-                        globalAnswers[qKey] ?? (isSurgId ? globalAnswers[q.id] : undefined) ??
-                        allAnswers[qKey] ?? (isSurgId ? allAnswers[q.id] : undefined);
+                        globalAnswers[qKey] ?? (isPrefixedId ? globalAnswers[q.id] : undefined) ??
+                        allAnswers[qKey] ?? (isPrefixedId ? allAnswers[q.id] : undefined);
             if (ans !== undefined && ans !== null) {
               answeredCount++;
               if (ans === q.correct_answer) correctCount++;
@@ -1175,7 +1237,7 @@
       if (!q) return '';
       if (q.globalId) return String(q.globalId);
       const idStr = String(q.id || '');
-      if (idStr.startsWith('surg_') || idStr.startsWith('ncd_') || idStr.startsWith('rad_')) {
+      if (idStr.startsWith('surg_') || idStr.startsWith('ncd_') || idStr.startsWith('rad_') || idStr.startsWith('demo_')) {
         return idStr;
       }
       const chap = q.chapterId || (this.currentQuiz && this.currentQuiz.id) || 'global';
@@ -2162,6 +2224,13 @@
       if (!question) return '';
       const enableQLinks = Boolean(this.isSequentialOnlyQuiz() || question.chapterId === 'surgery-recent-recalls');
       const mdOpts = { questionNumber: question.number, enableQuestionLinks: enableQLinks };
+      const reviewCourseId = (this.currentQuiz && (this.currentQuiz.parentQuizId || this.currentQuiz.id)) || this.currentCourseId || '';
+      const reviewHeaderTitle = reviewCourseId === 'surgery'
+        ? 'پاسخ تشریحی، مستندات علمی و درسنامه بالینی لارنس'
+        : reviewCourseId === 'demography'
+          ? 'پاسخ تشریحی، منطق جمعیت‌شناختی و نکات امتحانی'
+          : 'پاسخ تشریحی، مستندات علمی و نکات کلیدی';
+
       let html = '';
 
       // 1. Highlighted Emerald Answer Box (definitive correct answer text)
@@ -2572,6 +2641,13 @@
 
       section.style.display = 'block';
 
+      const reviewCourseId = (this.currentQuiz && (this.currentQuiz.parentQuizId || this.currentQuiz.id)) || this.currentCourseId || '';
+      const reviewHeaderTitle = reviewCourseId === 'surgery'
+        ? 'پاسخ تشریحی، مستندات علمی و درسنامه بالینی لارنس'
+        : reviewCourseId === 'demography'
+          ? 'پاسخ تشریحی، منطق جمعیت‌شناختی و نکات امتحانی'
+          : 'پاسخ تشریحی، مستندات علمی و نکات کلیدی';
+
       let html = '';
       this.filteredQuestions.forEach((q, idx) => {
         const qKey = this.getQuestionKey(q);
@@ -2619,7 +2695,7 @@
               <div class="explanation-main-header">
                 <div class="explanation-title">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-                  <span>پاسخ تشریحی، مستندات علمی و درسنامه بالینی لارنس</span>
+                  <span>${reviewHeaderTitle}</span>
                 </div>
                 <span class="explanation-correct-badge">پاسخنامه مستند</span>
               </div>
