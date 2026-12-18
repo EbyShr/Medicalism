@@ -382,8 +382,15 @@ const ctx = vm.createContext({
 windowObj.window = windowObj;
 windowObj.document = documentObj;
 
-// Preload demography_ch01_data.js as script injection would
-vm.runInContext(fs.readFileSync('data/quizzes/demography_ch01_data.js', 'utf8'), ctx);
+// Preload all Demography _data.js files listed in demography_manifest.json
+const manifest = JSON.parse(fs.readFileSync('data/quizzes/demography_manifest.json', 'utf8'));
+const manifestEntries = Object.values(manifest);
+let expectedDemoTotal = 0;
+for (const entry of manifestEntries) {
+  expectedDemoTotal += Number(entry.totalQuestions || 0);
+  const dataPath = `data/quizzes/demography_${entry.slug}_data.js`;
+  vm.runInContext(fs.readFileSync(dataPath, 'utf8'), ctx);
+}
 vm.runInContext(fs.readFileSync('js/data/quiz-registry.js', 'utf8'), ctx);
 vm.runInContext(fs.readFileSync('js/quiz-engine.js', 'utf8'), ctx);
 
@@ -401,11 +408,19 @@ vm.runInContext(fs.readFileSync('js/quiz-engine.js', 'utf8'), ctx);
 
   if (ncd.totalQuestions !== 295) throw new Error('NCD totalQuestions changed: ' + ncd.totalQuestions);
   if (surg.chapters.filter(c => !c.isAll).length !== 25) throw new Error('Surgery chapter count changed');
-  if (demo.totalQuestions < 32) throw new Error('Demography totalQuestions < 32: ' + demo.totalQuestions);
+  if (demo.totalQuestions !== expectedDemoTotal) {
+    throw new Error(`Demography totalQuestions ${demo.totalQuestions} !== expected ${expectedDemoTotal}`);
+  }
 
   const demoQs = await reg.loadQuestions('demography-all');
-  if (demoQs.length !== 32) throw new Error('demography-all loaded ' + demoQs.length);
-  if (demoQs[0].globalId !== 'demo_ch01_q01') throw new Error('prepareQuestions corrupted demo_ globalId: ' + demoQs[0].globalId);
+  if (demoQs.length !== expectedDemoTotal) {
+    throw new Error(`demography-all loaded ${demoQs.length} !== expected ${expectedDemoTotal}`);
+  }
+  for (const q of demoQs) {
+    if (!String(q.globalId || '').startsWith('demo_') || q.globalId !== q.id) {
+      throw new Error(`prepareQuestions corrupted demo_ globalId: id=${q.id}, globalId=${q.globalId}`);
+    }
+  }
 
   const engine = ctx.window.medicalQuiz;
   engine.cacheDom();

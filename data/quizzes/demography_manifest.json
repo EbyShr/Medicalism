@@ -1,4 +1,18 @@
 {
+  "ch02": {
+    "id": "demography-ch02",
+    "slug": "ch02",
+    "order": 4,
+    "title": "فصل 4: روش‌های پیشگیری از بارداری و تنظیم خانواده",
+    "shortTitle": "پیشگیری از بارداری",
+    "badge": "32 سوال",
+    "totalQuestions": 32,
+    "estimatedMinutes": 32,
+    "fileUrl": "./data/quizzes/demography_ch02_quiz.json",
+    "dataScript": "./data/quizzes/demography_ch02_data.js?v=20261218",
+    "globalVar": "DEMOGRAPHY_CH02_DATA",
+    "description": "مجموعه 32 سوال تحلیلی و محاسباتی مبحث «پیشگیری از بارداری» بر اساس اسلاید و تدریس صوتی دکتر ملیحه فرید (متخصص پزشکی اجتماعی، دانشکده پزشکی)."
+  },
   "ch01": {
     "id": "demography-ch01",
     "slug": "ch01",

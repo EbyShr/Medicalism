@@ -468,10 +468,23 @@
           id: 'demography-all',
           title: 'همه مباحث (آزمون جامع اصول جمعیت‌شناسی)',
           shortTitle: 'آزمون جامع جمعیت‌شناسی',
+          badge: "64 سوال",
+          totalQuestions: 64,
+          estimatedMinutes: 64,
+          isAll: true
+        },
+        {
+          id: "demography-ch02",
+          title: "فصل 4: روش‌های پیشگیری از بارداری و تنظیم خانواده",
+          shortTitle: "پیشگیری از بارداری",
           badge: "32 سوال",
           totalQuestions: 32,
           estimatedMinutes: 32,
-          isAll: true
+          fileUrl: "./data/quizzes/demography_ch02_quiz.json",
+          dataScript: "./data/quizzes/demography_ch02_data.js?v=20261218",
+          globalVar: "DEMOGRAPHY_CH02_DATA",
+          fallbackQuestions: (typeof window !== 'undefined' && Array.isArray(window.DEMOGRAPHY_CH02_DATA)) ? window.DEMOGRAPHY_CH02_DATA : [],
+          description: "مجموعه 32 سوال تحلیلی و محاسباتی مبحث «پیشگیری از بارداری» بر اساس اسلاید و تدریس صوتی دکتر ملیحه فرید (متخصص پزشکی اجتماعی، دانشکده پزشکی)."
         },
         {
           id: "demography-ch01",
