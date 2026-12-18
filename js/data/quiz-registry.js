@@ -468,10 +468,23 @@
           id: 'demography-all',
           title: 'همه مباحث (آزمون جامع اصول جمعیت‌شناسی)',
           shortTitle: 'آزمون جامع جمعیت‌شناسی',
-          badge: "64 سوال",
-          totalQuestions: 64,
-          estimatedMinutes: 64,
+          badge: "160 سوال",
+          totalQuestions: 160,
+          estimatedMinutes: 160,
           isAll: true
+        },
+        {
+          id: "demography-ch04",
+          title: "فصل 3: بهداشت پیش از ازدواج",
+          shortTitle: "بهداشت پیش از ازدواج",
+          badge: "32 سوال",
+          totalQuestions: 32,
+          estimatedMinutes: 32,
+          fileUrl: "./data/quizzes/demography_ch04_quiz.json",
+          dataScript: "./data/quizzes/demography_ch04_data.js?v=20261218",
+          globalVar: "DEMOGRAPHY_CH04_DATA",
+          fallbackQuestions: (typeof window !== 'undefined' && Array.isArray(window.DEMOGRAPHY_CH04_DATA)) ? window.DEMOGRAPHY_CH04_DATA : [],
+          description: "مجموعه 32 سوال تحلیلی و محاسباتی مبحث «بهداشت پیش از ازدواج» بر اساس اسلایدها و تدریس صوتی گروه پزشکی اجتماعی (دکتر ملیحه فرید)."
         },
         {
           id: "demography-ch02",
@@ -485,6 +498,32 @@
           globalVar: "DEMOGRAPHY_CH02_DATA",
           fallbackQuestions: (typeof window !== 'undefined' && Array.isArray(window.DEMOGRAPHY_CH02_DATA)) ? window.DEMOGRAPHY_CH02_DATA : [],
           description: "مجموعه 32 سوال تحلیلی و محاسباتی مبحث «پیشگیری از بارداری» بر اساس اسلاید و تدریس صوتی دکتر ملیحه فرید (متخصص پزشکی اجتماعی، دانشکده پزشکی)."
+        },
+        {
+          id: "demography-ch03",
+          title: "فصل 11: تغذیه شیرخوار و کودک: شیر مادر، شیر مصنوعی و تغذیه تکمیلی",
+          shortTitle: "تغذیه شیرخوار و کودک",
+          badge: "32 سوال",
+          totalQuestions: 32,
+          estimatedMinutes: 32,
+          fileUrl: "./data/quizzes/demography_ch03_quiz.json",
+          dataScript: "./data/quizzes/demography_ch03_data.js?v=20261218",
+          globalVar: "DEMOGRAPHY_CH03_DATA",
+          fallbackQuestions: (typeof window !== 'undefined' && Array.isArray(window.DEMOGRAPHY_CH03_DATA)) ? window.DEMOGRAPHY_CH03_DATA : [],
+          description: "مجموعه 32 سوال تحلیلی و محاسباتی مبحث «تغذیه شیرخوار و کودک» بر اساس اسلایدهای آموزشی تغذیه شیرخوار و کودک (مبتنی بر بوکلت مراقبت کودک سالم)."
+        },
+        {
+          id: "demography-ch05",
+          title: "فصل 12: مراقبت‌های ادغام‌یافته کودک سالم و ناخوشی‌های اطفال (مانا)",
+          shortTitle: "کودک سالم و مانا",
+          badge: "32 سوال",
+          totalQuestions: 32,
+          estimatedMinutes: 32,
+          fileUrl: "./data/quizzes/demography_ch05_quiz.json",
+          dataScript: "./data/quizzes/demography_ch05_data.js?v=20261218",
+          globalVar: "DEMOGRAPHY_CH05_DATA",
+          fallbackQuestions: (typeof window !== 'undefined' && Array.isArray(window.DEMOGRAPHY_CH05_DATA)) ? window.DEMOGRAPHY_CH05_DATA : [],
+          description: "مجموعه 32 سوال تحلیلی و محاسباتی مبحث «کودک سالم و مانا» بر اساس بوکلت‌های مراقبت‌های ادغام‌یافته کودک سالم و ناخوشی‌های اطفال (مانا) - ویژه پزشک."
         },
         {
           id: "demography-ch01",
