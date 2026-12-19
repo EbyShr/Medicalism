@@ -296,6 +296,7 @@ def clean_distractor_text(text: str) -> str:
     s = re.sub(r"\$\$\s*([\s\S]*?)\s*\$\$", lambda m: f"${m.group(1).strip()}$", s)
     s = re.sub(r"<br\s*/?>", " ", s, flags=re.IGNORECASE)
     s = re.sub(r"</?u>", "", s, flags=re.IGNORECASE)
+    s = s.replace("`", "")
     s = re.sub(r"\r?\n+", " ", s)
     s = re.sub(r"\s{2,}", " ", s)
     return s.strip()
@@ -541,7 +542,7 @@ def inspect_quality_and_rendering(questions: List[Dict[str, Any]]) -> Dict[str, 
     latin_option_warnings: List[str] = []
 
     plain_unsafe_re = re.compile(r"\*\*|\*|`|\$|\\")
-    distractor_unsafe_re = re.compile(r"\r|\n|\$\$|<u>|</u>|<br\s*/?>|\|[\s\-:|]+\|", re.IGNORECASE)
+    distractor_unsafe_re = re.compile(r"\r|\n|\$\$|<u>|</u>|<br\s*/?>|\|[\s\-:|]+\||`", re.IGNORECASE)
     distractor_bullet_re = re.compile(r"(?:^|\s)[•]\s|(?:^|\n)\s*[-*]\s+")
     unsupported_latex_tok_re = re.compile(r"\\(?:Delta|neq|sqrt|cdot|begin)\b")
     unsupported_md_re = re.compile(r"(?m)^#{1,6}\s|```|`")
@@ -563,14 +564,14 @@ def inspect_quality_and_rendering(questions: List[Dict[str, Any]]) -> Dict[str, 
                 exp = opt["explanation"]
                 if distractor_unsafe_re.search(exp) or distractor_bullet_re.search(exp):
                     rendering_warnings.append(
-                        f"{qid} opt {k}: distractor explanation contains newline/list/table/$$/<u>/<br>"
+                        f"{qid} opt {k}: distractor explanation contains newline/list/table/$$/<u>/<br>/backtick"
                     )
 
         de = q["detailed_explanation"]
         for d in de.get("distractors_correction", []):
             if distractor_unsafe_re.search(d["why_incorrect"]) or distractor_bullet_re.search(d["why_incorrect"]):
                 rendering_warnings.append(
-                    f"{qid} distractor {d['key']}: why_incorrect contains newline/list/table/$$/<u>/<br>"
+                    f"{qid} distractor {d['key']}: why_incorrect contains newline/list/table/$$/<u>/<br>/backtick"
                 )
 
         for field_name in ("rationale", "mini_lesson"):
