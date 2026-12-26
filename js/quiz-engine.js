@@ -328,7 +328,7 @@
                 flaggedQuestionsMap.set(gKey, { ...q, chapterId: ch.id, chapterTitle: ch.shortTitle || ch.title });
               }
 
-              const isPrefixedId = typeof q.id === 'string' && (q.id.startsWith('surg_') || q.id.startsWith('demo_') || q.id.startsWith('ncd_') || q.id.startsWith('rad_'));
+              const isPrefixedId = typeof q.id === 'string' && (q.id.startsWith('surg_') || q.id.startsWith('demo_') || q.id.startsWith('ncd_') || q.id.startsWith('rad_') || q.id.startsWith('trad_'));
               const userAns = chAnswers[gKey] ?? chAnswers[q.id] ?? chAnswers[String(q.id)] ??
                 globalAnswers[gKey] ?? (isPrefixedId ? globalAnswers[q.id] : undefined) ??
                 allAnswers[gKey] ?? (isPrefixedId ? allAnswers[q.id] : undefined);
@@ -444,7 +444,7 @@
         this.activeTopic = 'all';
 
         this.allQuestions = [...questions];
-        this.filteredQuestions = this.shuffleArray([...this.allQuestions]);
+        this.filteredQuestions = this.prepareQuestionsForSession(this.shuffleArray([...this.allQuestions]));
         this.answers = {};
         this.flags = new Set(this.allQuestions.map(q => q.id));
         this.isSubmitted = false;
@@ -693,6 +693,62 @@
         `;
       }
 
+      // Card 2.7: Traditional Medicine (طب سنتی و ایرانی)
+      const tradQuiz = quizzes.find(q => q.id === 'traditional-medicine');
+      if (tradQuiz) {
+        const tradIndividual = (tradQuiz.chapters && tradQuiz.chapters.filter(c => !c.isAll)) || [];
+        const tradChaptersCount = tradIndividual.length;
+        const tradTotalQuestions = tradQuiz.totalQuestions || 0;
+        const tradBadge = tradQuiz.badge || `${this.toPersianDigits(tradTotalQuestions)} سوال در ${this.toPersianDigits(tradChaptersCount)} بخش`;
+
+        html += `
+          <div class="quiz-card quiz-card-traditional-medicine" data-quiz-id="${tradQuiz.id}">
+            <div>
+              <div class="quiz-card-header">
+                <span class="quiz-card-category" style="color: #059669; background: rgba(5, 150, 105, 0.12); display: inline-flex; align-items: center; gap: 6px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+                  </svg>
+                  <span>${tradQuiz.category || 'طب سنتی و ایرانی'}</span>
+                </span>
+                <span class="quiz-card-badge" style="background: rgba(5, 150, 105, 0.08); color: #059669; border-color: rgba(5, 150, 105, 0.25);">
+                  ${this.toPersianDigits(tradBadge)}
+                </span>
+              </div>
+              <h3 class="quiz-card-title">${tradQuiz.title}</h3>
+              <p class="quiz-card-desc">${tradQuiz.description}</p>
+            </div>
+            <div>
+              <div class="quiz-card-meta">
+                <div class="quiz-card-meta-item">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+                  </svg>
+                  <span>${this.toPersianDigits(tradChaptersCount)} بخش تمرینی و امتحانی • ${this.toPersianDigits(tradTotalQuestions)} سوال</span>
+                </div>
+                <div class="quiz-card-meta-item">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span>حالت آموزشی و شبیه‌ساز رسمی</span>
+                </div>
+              </div>
+              <div>
+                <button type="button" class="btn-open-course" style="background: linear-gradient(135deg, #059669, #047857);" onclick="window.medicalQuiz.openCourseTopics('${tradQuiz.id}')">
+                  <span>مشاهده بخش‌ها و ورود به آزمون طب سنتی</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
       // Card 3: Smart Personal Review Bank (سوالات نشان‌شده و غلط‌ها)
       html += `
         <div class="quiz-card quiz-card-review" data-quiz-id="smart-review">
@@ -893,7 +949,7 @@
         if (questions.length > 0) {
           questions.forEach(q => {
             const qKey = q.globalId || `${ch.id}_${q.id}`;
-            const isPrefixedId = typeof q.id === 'string' && (q.id.startsWith('surg_') || q.id.startsWith('demo_') || q.id.startsWith('ncd_') || q.id.startsWith('rad_'));
+            const isPrefixedId = typeof q.id === 'string' && (q.id.startsWith('surg_') || q.id.startsWith('demo_') || q.id.startsWith('ncd_') || q.id.startsWith('rad_') || q.id.startsWith('trad_'));
             const ans = chAnswers[qKey] ?? chAnswers[q.id] ?? chAnswers[String(q.id)] ??
                         globalAnswers[qKey] ?? (isPrefixedId ? globalAnswers[q.id] : undefined) ??
                         allAnswers[qKey] ?? (isPrefixedId ? allAnswers[q.id] : undefined);
@@ -1237,7 +1293,7 @@
       if (!q) return '';
       if (q.globalId) return String(q.globalId);
       const idStr = String(q.id || '');
-      if (idStr.startsWith('surg_') || idStr.startsWith('ncd_') || idStr.startsWith('rad_') || idStr.startsWith('demo_')) {
+      if (idStr.startsWith('surg_') || idStr.startsWith('ncd_') || idStr.startsWith('rad_') || idStr.startsWith('demo_') || idStr.startsWith('trad_')) {
         return idStr;
       }
       const chap = q.chapterId || (this.currentQuiz && this.currentQuiz.id) || 'global';
@@ -1253,10 +1309,70 @@
       return a;
     }
 
+    hasExplanationContent(question) {
+      if (!question || typeof question !== 'object') return false;
+      if (typeof question.explanation === 'string' && question.explanation.trim().length > 0) return true;
+      if (typeof question.correct_answer_text === 'string' && question.correct_answer_text.trim().length > 0) return true;
+      if (typeof question.key_verification === 'string' && question.key_verification.trim().length > 0) return true;
+      if (Array.isArray(question.options) && question.options.some(o => o && typeof o.explanation === 'string' && o.explanation.trim().length > 0)) {
+        return true;
+      }
+      const de = question.detailed_explanation;
+      if (de && typeof de === 'object') {
+        if (typeof de.rationale === 'string' && de.rationale.trim().length > 0) return true;
+        if (typeof de.distractors_markdown === 'string' && de.distractors_markdown.trim().length > 0) return true;
+        if (typeof de.mini_lesson === 'string' && de.mini_lesson.trim().length > 0) return true;
+        if (typeof de.lawrence_lesson === 'string' && de.lawrence_lesson.trim().length > 0) return true;
+        const dists = this.getDistractorsList(de.distractors_correction);
+        if (dists.some(d => d && typeof d.text === 'string' && d.text.trim().length > 0)) return true;
+      }
+      return false;
+    }
+
+    canShuffleOptions(question) {
+      if (!question || !Array.isArray(question.options) || question.options.length < 2) return false;
+      const normalizeFa = (s) => this.persianToEnglishDigits(String(s || ''))
+        .replace(/ي/g, 'ی')
+        .replace(/ك/g, 'ک')
+        .replace(/\u200c/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const combined = normalizeFa([question.stem || '', ...question.options.map(o => (o && o.text) || '')].join(' | '));
+      const positionDependentPatterns = [
+        /همه\s*موارد/,
+        /تمامی\s*موارد/,
+        /کلیه\s*موارد/,
+        /همه\s*گزینه/,
+        /هیچ\s*کدام/,
+        /هیچ\s*یک/,
+        /(?:موارد|گزینه(?:\s*های)?)\s*(?:بالا|فوق|قبلی|ذکر\s*شده)/,
+        /(?:^|[\s،,\(])(?:الف|ب|ج|د)\s+و\s+(?:الف|ب|ج|د)(?:$|[\s،,\.\)])/,
+        /گزینه(?:\s*های)?\s*[1-4a-dA-D]\s*و\s*[1-4a-dA-D]/,
+        /هر\s*دو\s*(?:مورد|گزینه)/
+      ];
+
+      return !positionDependentPatterns.some(re => re.test(combined));
+    }
+
+    prepareQuestionsForSession(questions) {
+      if (!Array.isArray(questions)) return [];
+      return questions.map(q => {
+        if (!q || this.hasExplanationContent(q) || !this.canShuffleOptions(q)) {
+          return q;
+        }
+        return {
+          ...q,
+          options: this.shuffleArray(q.options),
+          _optionsShuffled: true
+        };
+      });
+    }
+
     shuffleCurrentQuestions() {
       if (this.isSequentialOnlyQuiz()) return;
       if (this.mode !== 'study' || !this.allQuestions || this.allQuestions.length === 0) return;
-      this.filteredQuestions = this.shuffleArray([...this.allQuestions]);
+      this.filteredQuestions = this.prepareQuestionsForSession(this.shuffleArray([...this.allQuestions]));
       this.currentIndex = 0;
       this.answers = {};
       this.flags = new Set();
@@ -1334,11 +1450,11 @@
 
         if (this.mode === 'study' && !isSequential) {
           // Shuffle all questions in randomized order across selected topics!
-          this.filteredQuestions = this.shuffleArray([...this.allQuestions]);
+          this.filteredQuestions = this.prepareQuestionsForSession(this.shuffleArray([...this.allQuestions]));
           this.currentIndex = 0;
         } else {
           // Strict 1-to-N sequential order preserved
-          this.filteredQuestions = [...this.allQuestions];
+          this.filteredQuestions = this.prepareQuestionsForSession([...this.allQuestions]);
           this.currentIndex = 0;
         }
 
@@ -1543,10 +1659,12 @@
         this.dom.optionsList.style.display = 'flex';
 
         const qStrikes = (this.strikes && this.strikes[qKey]) || new Set();
+        const displayKeys = ['A', 'B', 'C', 'D'];
         let optionsHtml = '';
 
-        optsArray.forEach(opt => {
+        optsArray.forEach((opt, optIdx) => {
           const optKey = opt.key;
+          const displayKey = (q._optionsShuffled && displayKeys[optIdx]) ? displayKeys[optIdx] : optKey;
           let optClasses = ['quiz-option'];
 
           const isStruck = qStrikes.has(optKey);
@@ -1593,7 +1711,7 @@
             <button type="button" class="btn-option-strikethrough ${isStruck ? 'is-active-strike' : ''}" 
                     data-strike-key="${optKey}" 
                     title="${isStruck ? 'حذف خط‌خوردگی گزینه' : 'خط زدن این گزینه (رد گزینه)'}" 
-                    aria-label="${isStruck ? 'حذف خط‌خوردگی' : 'خط زدن گزینه'} ${optKey}">
+                    aria-label="${isStruck ? 'حذف خط‌خوردگی' : 'خط زدن گزینه'} ${displayKey}">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1603,7 +1721,7 @@
 
           optionsHtml += `
             <div role="button" tabindex="0" class="${optClasses.join(' ')}" data-option-key="${optKey}">
-              <span class="quiz-option-key">${optKey}</span>
+              <span class="quiz-option-key">${displayKey}</span>
               <span class="quiz-option-text">${this.formatInlineMarkdown(opt.text)}</span>
               ${strikeBtnHtml}
               ${statusIconHtml}
@@ -1649,13 +1767,14 @@
         });
       }
 
-      // Render Explanation Card (Immediately in Study Mode after answering, or in Exam Review)
-      if (showFeedback && q.detailed_explanation) {
+      // Render Explanation Card (Immediately in Study Mode after answering, or in Exam Review — ONLY if explanation exists)
+      if (showFeedback && this.hasExplanationContent(q)) {
         this.renderExplanationCard(q);
         this.dom.explanationCard.style.display = 'block';
       } else {
         if (this.dom.explanationBannersStack) this.dom.explanationBannersStack.innerHTML = '';
-        this.dom.explanationCard.style.display = 'none';
+        if (this.dom.explanationCardsContainer) this.dom.explanationCardsContainer.innerHTML = '';
+        if (this.dom.explanationCard) this.dom.explanationCard.style.display = 'none';
       }
 
       // Nav buttons state
@@ -1728,10 +1847,10 @@
       // Re-render question
       this.renderCurrentQuestion();
 
-      // Auto scroll to explanation if Study Mode
-      if (this.mode === 'study') {
+      // Auto scroll to explanation if Study Mode and explanation card is visible
+      if (this.mode === 'study' && this.dom.explanationCard && this.dom.explanationCard.style.display !== 'none') {
         setTimeout(() => {
-          if (this.dom.explanationCard) {
+          if (this.dom.explanationCard && this.dom.explanationCard.style.display !== 'none') {
             this.dom.explanationCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
         }, 150);
@@ -2076,7 +2195,7 @@
     }
 
     generateExplanationCardsHtml(question) {
-      if (!question) return '';
+      if (!question || !this.hasExplanationContent(question)) return '';
       const exp = question.detailed_explanation || {};
       const rationale = exp.rationale || "تحلیل گزینه صحیح ثبت نشده است.";
       const distractors = this.getDistractorsList(exp.distractors_correction);
@@ -2407,10 +2526,10 @@
       this.mode = newMode;
       
       if (this.mode === 'study' && !this.isSequentialOnlyQuiz()) {
-        this.filteredQuestions = this.shuffleArray([...this.allQuestions]);
+        this.filteredQuestions = this.prepareQuestionsForSession(this.shuffleArray([...this.allQuestions]));
         this.currentIndex = 0;
       } else {
-        this.filteredQuestions = [...this.allQuestions];
+        this.filteredQuestions = this.prepareQuestionsForSession([...this.allQuestions]);
         this.currentIndex = 0;
       }
 
@@ -2545,6 +2664,10 @@
       const circumference = 2 * Math.PI * 52;
       const offset = circumference - (percentage / 100) * circumference;
 
+      const hasAnyExplanation = this.filteredQuestions.some(q => this.hasExplanationContent(q));
+      const reviewBtnLabel = hasAnyExplanation ? 'مشاهده پاسخنامه تشریحی کل سوالات' : 'مشاهده پاسخنامه و کلید سوالات';
+      const reviewSectionTitle = hasAnyExplanation ? 'پاسخنامه تشریحی و تحلیل تفکیک‌شده سوالات' : 'مرور سوالات و کلید پاسخنامه';
+
       this.dom.scorecardView.innerHTML = `
         <div class="quiz-scorecard-card">
           <span class="scorecard-badge">کارنامه رسمی خودارزیابی بالینی</span>
@@ -2603,7 +2726,7 @@
                 <line x1="16" y1="13" x2="8" y2="13"></line>
                 <line x1="16" y1="17" x2="8" y2="17"></line>
               </svg>
-              <span>مشاهده پاسخنامه تشریحی کل سوالات</span>
+              <span>${reviewBtnLabel}</span>
             </button>
             ${(wrong > 0 || unanswered > 0) ? `
               <button type="button" class="btn-mode-study" onclick="window.medicalQuiz.retakeMistakesOnly()">
@@ -2625,7 +2748,7 @@
 
         <div id="fullReviewSection" class="quiz-full-review-section" style="display: none;">
           <div class="full-review-header">
-            <h3 class="full-review-title">پاسخنامه تشریحی و تحلیل تفکیک‌شده سوالات</h3>
+            <h3 class="full-review-title">${reviewSectionTitle}</h3>
           </div>
           <div id="fullReviewList"></div>
         </div>
@@ -2648,13 +2771,22 @@
           ? 'پاسخ تشریحی، منطق جمعیت‌شناختی و نکات امتحانی'
           : 'پاسخ تشریحی، مستندات علمی و نکات کلیدی';
 
+      const displayKeys = ['A', 'B', 'C', 'D'];
       let html = '';
       this.filteredQuestions.forEach((q, idx) => {
         const qKey = this.getQuestionKey(q);
         const isAnswered = this.answers.hasOwnProperty(qKey) || (q.id && String(q.id) === qKey && this.answers.hasOwnProperty(q.id));
         const userChoice = this.answers[qKey] || (q.id && this.answers[q.id]);
         const isCorrect = isAnswered && userChoice === q.correct_answer;
-        const exp = q.detailed_explanation || {};
+        const hasExp = this.hasExplanationContent(q);
+        const opts = Array.isArray(q.options) ? q.options : [];
+        const getDispKey = (canonicalKey) => {
+          if (!q._optionsShuffled || !canonicalKey) return canonicalKey;
+          const pos = opts.findIndex(o => o.key === canonicalKey);
+          return (pos >= 0 && displayKeys[pos]) ? displayKeys[pos] : canonicalKey;
+        };
+        const userDispChoice = getDispKey(userChoice);
+        const correctDispChoice = getDispKey(q.correct_answer);
 
         html += `
           <div class="quiz-question-card" style="margin-block-end: var(--space-6);">
@@ -2667,40 +2799,43 @@
                 </span>
               ` : isAnswered ? `
                 <span class="score-stat-value text-wrong" style="font-size: 12px; margin-inline-start: auto;">
-                  پاسخ شما [${userChoice}] نادرست بود (گزینه صحیح: [${q.correct_answer}])
+                  پاسخ شما [${userDispChoice}] نادرست بود (گزینه صحیح: [${correctDispChoice}])
                 </span>
               ` : `
-                <span style="font-size: 12px; color: var(--text-muted); margin-inline-start: auto;">بی‌پاسخ</span>
+                <span style="font-size: 12px; color: var(--text-muted); margin-inline-start: auto;">بی‌پاسخ (گزینه صحیح: [${correctDispChoice}])</span>
               `}
             </div>
 
             <div class="quiz-stem">${this.escapeHtml(q.stem)}</div>
 
             <div class="quiz-options-list">
-              ${q.options.map(opt => {
+              ${opts.map((opt, optIdx) => {
                 let cls = ['quiz-option', 'is-disabled'];
                 if (opt.key === q.correct_answer) cls.push('is-correct');
                 else if (userChoice === opt.key) cls.push('is-wrong');
+                const dispKey = (q._optionsShuffled && displayKeys[optIdx]) ? displayKeys[optIdx] : opt.key;
 
                 return `
                   <div class="${cls.join(' ')}">
-                    <span class="quiz-option-key">${opt.key}</span>
+                    <span class="quiz-option-key">${dispKey}</span>
                     <span class="quiz-option-text">${this.escapeHtml(opt.text)}</span>
                   </div>
                 `;
               }).join('')}
             </div>
 
-            <div class="quiz-explanation-card" style="display: block; margin-block-start: var(--space-4);">
-              <div class="explanation-main-header">
-                <div class="explanation-title">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-                  <span>${reviewHeaderTitle}</span>
+            ${hasExp ? `
+              <div class="quiz-explanation-card" style="display: block; margin-block-start: var(--space-4);">
+                <div class="explanation-main-header">
+                  <div class="explanation-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    <span>${reviewHeaderTitle}</span>
+                  </div>
+                  <span class="explanation-correct-badge">پاسخنامه مستند</span>
                 </div>
-                <span class="explanation-correct-badge">پاسخنامه مستند</span>
+                ${this.generateExplanationCardsHtml(q)}
               </div>
-              ${this.generateExplanationCardsHtml(q)}
-            </div>
+            ` : ''}
           </div>
         `;
       });
@@ -2722,7 +2857,7 @@
         return;
       }
 
-      this.filteredQuestions = this.shuffleArray(wrongOrUnanswered);
+      this.filteredQuestions = this.prepareQuestionsForSession(this.shuffleArray(wrongOrUnanswered));
       this.currentIndex = 0;
       this.isSubmitted = false;
       this.mode = 'study'; // Start study mode for smart review
@@ -2776,9 +2911,9 @@
       this.dom.scorecardView.style.display = 'none';
       this.dom.activeView.style.display = 'block';
       if (this.mode === 'study' && !this.isSequentialOnlyQuiz()) {
-        this.filteredQuestions = this.shuffleArray([...this.allQuestions]);
+        this.filteredQuestions = this.prepareQuestionsForSession(this.shuffleArray([...this.allQuestions]));
       } else {
-        this.filteredQuestions = [...this.allQuestions];
+        this.filteredQuestions = this.prepareQuestionsForSession([...this.allQuestions]);
       }
       this.updateModePills();
       this.startTimerIfNeeded();
@@ -2920,7 +3055,10 @@
         e.preventDefault();
         const letter = e.key.toUpperCase();
         if (q.options) {
-          const found = q.options.find(opt => opt.key.toUpperCase() === letter);
+          const letterIdx = ['A', 'B', 'C', 'D'].indexOf(letter);
+          const found = (q._optionsShuffled && letterIdx >= 0 && q.options[letterIdx])
+            ? q.options[letterIdx]
+            : q.options.find(opt => opt.key.toUpperCase() === letter);
           if (found) {
             this.handleOptionSelection(found.key);
           }

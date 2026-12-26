@@ -695,6 +695,67 @@
           description: "مجموعه 32 سوال تحلیلی و محاسباتی مبحث «سلامت روان» بر اساس اسلایدها و ویس آموزشی گروه پزشکی اجتماعی (دکتر ملیحه فرید)."
         }
       ]
+    },
+    {
+      id: 'traditional-medicine',
+      title: 'بانک نمونه سوالات طب سنتی',
+      shortTitle: 'طب سنتی',
+      category: 'طب سنتی و ایرانی',
+      categoryColor: '#059669',
+      description: 'مجموعه ۸۰ نمونه سوال امتحانی طب سنتی و طب ایرانی همراه با کلید رسمی پاسخنامه؛ طراحی‌شده برای مرور سریع و خودارزیابی در حالت آموزشی و شبیه‌ساز آزمون.',
+      chapters: [
+        {
+          id: 'traditional-medicine-all',
+          title: 'همه مباحث (آزمون جامع طب سنتی)',
+          shortTitle: 'آزمون جامع طب سنتی',
+          badge: '80 سوال',
+          totalQuestions: 80,
+          estimatedMinutes: 80,
+          isAll: true
+        },
+        {
+          id: 'traditional-medicine-b1',
+          title: 'بخش ۱: کلیات، تاریخچه، مزاج‌شناسی، اخلاط و تدابیر آب، غذا و فصول (سوال ۱ تا ۲۷)',
+          shortTitle: 'کلیات، مزاج و تدابیر فصول',
+          badge: '27 سوال',
+          totalQuestions: 27,
+          estimatedMinutes: 27,
+          fileUrl: './data/quizzes/traditional_medicine_quiz.json',
+          dataScript: './data/quizzes/traditional_medicine_data.js?v=20261226',
+          globalVar: 'TRADITIONAL_MEDICINE_DATA',
+          sliceRange: [0, 27],
+          fallbackQuestions: [],
+          description: 'سوالات ۱ تا ۲۷ نمونه سوالات امتحانی طب سنتی؛ شامل تاریخچه طب ایرانی، امور طبیعیه، مزاج‌ها، اخلاط، تدابیر تغذیه، آب و فصول چهارگانه.'
+        },
+        {
+          id: 'traditional-medicine-b2',
+          title: 'بخش ۲: سته ضروریه، تشخیص مزاج، غلات، حبوبات، گوشت‌ها و لبنیات (سوال ۲۸ تا ۵۴)',
+          shortTitle: 'سته ضروریه، غلات و گوشت‌ها',
+          badge: '27 سوال',
+          totalQuestions: 27,
+          estimatedMinutes: 27,
+          fileUrl: './data/quizzes/traditional_medicine_quiz.json',
+          dataScript: './data/quizzes/traditional_medicine_data.js?v=20261226',
+          globalVar: 'TRADITIONAL_MEDICINE_DATA',
+          sliceRange: [27, 54],
+          fallbackQuestions: [],
+          description: 'سوالات ۲۸ تا ۵۴ نمونه سوالات امتحانی طب سنتی؛ شامل خواب، ورزش، ماساژ، احتباس و استفراغ، اعراض نفسانی، تشخیص مزاج جبلی، غلات، حبوبات، گوشت‌ها و لبنیات.'
+        },
+        {
+          id: 'traditional-medicine-b3',
+          title: 'بخش ۳: خواص میوه‌ها، مغزها، گوشت‌ها و سبزیجات در طب ایرانی (سوال ۵۵ تا ۸۰)',
+          shortTitle: 'میوه‌ها، مغزها و سبزیجات',
+          badge: '26 سوال',
+          totalQuestions: 26,
+          estimatedMinutes: 26,
+          fileUrl: './data/quizzes/traditional_medicine_quiz.json',
+          dataScript: './data/quizzes/traditional_medicine_data.js?v=20261226',
+          globalVar: 'TRADITIONAL_MEDICINE_DATA',
+          sliceRange: [54, 80],
+          fallbackQuestions: [],
+          description: 'سوالات ۵۵ تا ۸۰ نمونه سوالات امتحانی طب سنتی؛ شامل مزاج و خواص میوه‌ها، مغزها، سبزیجات و مفردات غذایی در طب ایرانی.'
+        }
+      ]
     }
   ];
 
@@ -703,6 +764,15 @@
       this.quizzes = [...INITIAL_QUIZZES];
       this.questionsCache = new Map();
       this.inflightScripts = new Map();
+
+      const sliceQuestions = (rawList, entry) => {
+        if (!Array.isArray(rawList)) return [];
+        if (entry && Array.isArray(entry.sliceRange) && entry.sliceRange.length === 2) {
+          return rawList.slice(entry.sliceRange[0], entry.sliceRange[1]);
+        }
+        return rawList;
+      };
+      this.sliceQuestions = sliceQuestions;
 
       const hydrateEntry = (entry) => {
         if (!entry || entry.isAll) return;
@@ -713,9 +783,10 @@
           const fileName = entry.fileUrl.split('/').pop().split('?')[0];
           entry.globalVar = fileName.replace('_quiz.json', '').toUpperCase() + '_DATA';
         }
-        const preloaded = (entry.fallbackQuestions && Array.isArray(entry.fallbackQuestions) && entry.fallbackQuestions.length > 0)
+        const preloadedRaw = (entry.fallbackQuestions && Array.isArray(entry.fallbackQuestions) && entry.fallbackQuestions.length > 0)
           ? entry.fallbackQuestions
           : (typeof window !== 'undefined' && entry.globalVar && Array.isArray(window[entry.globalVar]) ? window[entry.globalVar] : null);
+        const preloaded = preloadedRaw ? sliceQuestions(preloadedRaw, entry) : null;
         if (preloaded && preloaded.length > 0) {
           this.questionsCache.set(entry.id, preloaded);
           entry.totalQuestions = preloaded.length;
@@ -904,7 +975,7 @@
           if (!item.chapterId) item.chapterId = quizId;
           if (!item.globalId) {
             const idStr = String(item.id || '');
-            if (idStr.startsWith('surg_') || idStr.startsWith('ncd_') || idStr.startsWith('rad_') || idStr.startsWith('demo_')) {
+            if (idStr.startsWith('surg_') || idStr.startsWith('ncd_') || idStr.startsWith('rad_') || idStr.startsWith('demo_') || idStr.startsWith('trad_')) {
               item.globalId = idStr;
             } else {
               item.globalId = `${quizId}_q${item.id || (idx + 1)}`;
@@ -930,7 +1001,8 @@
 
       // 1. Dynamic <script> injection (works 100% on both file:// and https://)
       if (quiz.dataScript) {
-        const scriptQuestions = await this.loadScriptData(quiz);
+        const scriptQuestionsRaw = await this.loadScriptData(quiz);
+        const scriptQuestions = this.sliceQuestions ? this.sliceQuestions(scriptQuestionsRaw, quiz) : scriptQuestionsRaw;
         if (scriptQuestions && scriptQuestions.length > 0) {
           const questions = prepareQuestions(scriptQuestions);
           this.questionsCache.set(quizId, questions);
@@ -949,7 +1021,8 @@
           const response = await fetch(quiz.fileUrl);
           if (response.ok) {
             const data = await response.json();
-            const rawQuestions = Array.isArray(data) ? data : (data && Array.isArray(data.questions) ? data.questions : []);
+            const rawArr = Array.isArray(data) ? data : (data && Array.isArray(data.questions) ? data.questions : []);
+            const rawQuestions = this.sliceQuestions ? this.sliceQuestions(rawArr, quiz) : rawArr;
             if (rawQuestions.length > 0) {
               const questions = prepareQuestions(rawQuestions);
               this.questionsCache.set(quizId, questions);
@@ -967,7 +1040,8 @@
 
       // 3. Embedded fallback if available
       if (quiz.fallbackQuestions && Array.isArray(quiz.fallbackQuestions) && quiz.fallbackQuestions.length > 0) {
-        const questions = prepareQuestions(quiz.fallbackQuestions);
+        const slicedFallback = this.sliceQuestions ? this.sliceQuestions(quiz.fallbackQuestions, quiz) : quiz.fallbackQuestions;
+        const questions = prepareQuestions(slicedFallback);
         this.questionsCache.set(quizId, questions);
         quiz.totalQuestions = questions.length;
         if (!quiz.preserveBadge) {

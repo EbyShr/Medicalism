@@ -2546,6 +2546,14 @@
   border-color: #0d9488;
 }
 
+.quiz-card-traditional-medicine {
+  border-color: rgba(5, 150, 105, 0.3);
+}
+
+.quiz-card-traditional-medicine:hover {
+  border-color: #059669;
+}
+
 /* ==========================================================================
    ADVANCED MEDICAL QUESTION BANK (UWorld / Amboss Features)
    ========================================================================== */
