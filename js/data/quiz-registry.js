@@ -457,6 +457,103 @@
       ]
     },
     {
+      id: 'obgyn',
+      title: 'بانک جامع سوالات زنان و مامایی (QB Series & بکمن)',
+      shortTitle: 'زنان و مامایی',
+      category: 'زنان و زایمان',
+      categoryColor: '#db2777',
+      description: 'مجموعه سوالات امتحانی زنان و مامایی (ارتقاء، پرانترنی، پایان ترم و پره‌تست بکمن) از سری QB دکتر کامران احمدی همراه با پاسخنامه تشریحی و نکات کلیدی.',
+      chapters: [
+        {
+          id: 'obgyn-all',
+          title: 'همه مباحث (آزمون جامع زنان و مامایی)',
+          shortTitle: 'آزمون جامع زنان و مامایی',
+          badge: "144 سوال",
+          totalQuestions: 144,
+          estimatedMinutes: 144,
+          isAll: true
+        },
+        {
+          id: "obgyn-ch01",
+          title: "فصل ۱: معاینه و مراقبت از سلامت زنان",
+          shortTitle: "معاینه و شرح‌حال زنان",
+          badge: "19 سوال",
+          totalQuestions: 19,
+          estimatedMinutes: 20,
+          fileUrl: "./data/quizzes/obgyn_ch01_quiz.json",
+          dataScript: "./data/quizzes/obgyn_ch01_data.js?v=20261227",
+          globalVar: "OBGYN_CH01_DATA",
+          fallbackQuestions: (typeof window !== 'undefined' && Array.isArray(window.OBGYN_CH01_DATA)) ? window.OBGYN_CH01_DATA : [],
+          description: "مجموعه 19 سوال امتحانی «معاینه و شرح‌حال زنان» بر اساس زنان و مامایی ۱ (QB Series - مؤسسه فرهنگی انتشاراتی دکتر کامران احمدی) با پاسخنامه تشریحی."
+        },
+        {
+          id: "obgyn-ch02",
+          title: "فصل ۲: غربالگری و پیشگیری در زنان",
+          shortTitle: "غربالگری و پیشگیری",
+          badge: "25 سوال",
+          totalQuestions: 25,
+          estimatedMinutes: 25,
+          fileUrl: "./data/quizzes/obgyn_ch02_quiz.json",
+          dataScript: "./data/quizzes/obgyn_ch02_data.js?v=20261228",
+          globalVar: "OBGYN_CH02_DATA",
+          fallbackQuestions: (typeof window !== 'undefined' && Array.isArray(window.OBGYN_CH02_DATA)) ? window.OBGYN_CH02_DATA : [],
+          description: "مجموعه 25 سوال امتحانی «غربالگری و پیشگیری» بر اساس زنان و مامایی ۱ (QB Series - مؤسسه فرهنگی انتشاراتی دکتر کامران احمدی) با پاسخنامه تشریحی."
+        },
+        {
+          id: "obgyn-ch03",
+          title: "فصل ۳: اخلاقیات، مسئولیت و ایمنی بیمار",
+          shortTitle: "اخلاق، مسئولیت و ایمنی",
+          badge: "25 سوال",
+          totalQuestions: 25,
+          estimatedMinutes: 25,
+          fileUrl: "./data/quizzes/obgyn_ch03_quiz.json",
+          dataScript: "./data/quizzes/obgyn_ch03_data.js?v=20261228",
+          globalVar: "OBGYN_CH03_DATA",
+          fallbackQuestions: (typeof window !== 'undefined' && Array.isArray(window.OBGYN_CH03_DATA)) ? window.OBGYN_CH03_DATA : [],
+          description: "مجموعه 25 سوال امتحانی «اخلاق، مسئولیت و ایمنی» بر اساس زنان و مامایی ۱ (QB Series - مؤسسه فرهنگی انتشاراتی دکتر کامران احمدی) با پاسخنامه تشریحی."
+        },
+        {
+          id: "obgyn-ch04",
+          title: "فصل ۴: جنین‌شناسی و آناتومی",
+          shortTitle: "جنین‌شناسی و آناتومی",
+          badge: "25 سوال",
+          totalQuestions: 25,
+          estimatedMinutes: 25,
+          fileUrl: "./data/quizzes/obgyn_ch04_quiz.json",
+          dataScript: "./data/quizzes/obgyn_ch04_data.js?v=20261228",
+          globalVar: "OBGYN_CH04_DATA",
+          fallbackQuestions: (typeof window !== 'undefined' && Array.isArray(window.OBGYN_CH04_DATA)) ? window.OBGYN_CH04_DATA : [],
+          description: "مجموعه 25 سوال امتحانی «جنین‌شناسی و آناتومی» بر اساس زنان و مامایی ۱ (QB Series - مؤسسه فرهنگی انتشاراتی دکتر کامران احمدی) با پاسخنامه تشریحی."
+        },
+        {
+          id: "obgyn-ch05",
+          title: "فصل ۵: فیزیولوژی مادر و جنین",
+          shortTitle: "فیزیولوژی مادر و جنین",
+          badge: "25 سوال",
+          totalQuestions: 25,
+          estimatedMinutes: 25,
+          fileUrl: "./data/quizzes/obgyn_ch05_quiz.json",
+          dataScript: "./data/quizzes/obgyn_ch05_data.js?v=20261228",
+          globalVar: "OBGYN_CH05_DATA",
+          fallbackQuestions: (typeof window !== 'undefined' && Array.isArray(window.OBGYN_CH05_DATA)) ? window.OBGYN_CH05_DATA : [],
+          description: "مجموعه 25 سوال امتحانی «فیزیولوژی مادر و جنین» بر اساس زنان و مامایی ۱ (QB Series - مؤسسه فرهنگی انتشاراتی دکتر کامران احمدی) با پاسخنامه تشریحی."
+        },
+        {
+          id: "obgyn-ch06",
+          title: "فصل ۶: مراقبت‌های قبل از حاملگی و قبل از زایمان",
+          shortTitle: "مراقبت پیش و حین بارداری",
+          badge: "25 سوال",
+          totalQuestions: 25,
+          estimatedMinutes: 25,
+          fileUrl: "./data/quizzes/obgyn_ch06_quiz.json",
+          dataScript: "./data/quizzes/obgyn_ch06_data.js?v=20261228",
+          globalVar: "OBGYN_CH06_DATA",
+          fallbackQuestions: (typeof window !== 'undefined' && Array.isArray(window.OBGYN_CH06_DATA)) ? window.OBGYN_CH06_DATA : [],
+          description: "مجموعه 25 سوال امتحانی «مراقبت پیش و حین بارداری» بر اساس زنان و مامایی ۱ (QB Series - مؤسسه فرهنگی انتشاراتی دکتر کامران احمدی) با پاسخنامه تشریحی."
+        }
+      ]
+    },
+    {
       id: 'demography',
       title: 'بانک جامع سوالات اصول جمعیت‌شناسی و سلامت جمعیت',
       shortTitle: 'اصول جمعیت‌شناسی',
@@ -975,7 +1072,7 @@
           if (!item.chapterId) item.chapterId = quizId;
           if (!item.globalId) {
             const idStr = String(item.id || '');
-            if (idStr.startsWith('surg_') || idStr.startsWith('ncd_') || idStr.startsWith('rad_') || idStr.startsWith('demo_') || idStr.startsWith('trad_')) {
+            if (idStr.startsWith('surg_') || idStr.startsWith('ncd_') || idStr.startsWith('rad_') || idStr.startsWith('demo_') || idStr.startsWith('trad_') || idStr.startsWith('obgyn')) {
               item.globalId = idStr;
             } else {
               item.globalId = `${quizId}_q${item.id || (idx + 1)}`;

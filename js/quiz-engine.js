@@ -328,7 +328,7 @@
                 flaggedQuestionsMap.set(gKey, { ...q, chapterId: ch.id, chapterTitle: ch.shortTitle || ch.title });
               }
 
-              const isPrefixedId = typeof q.id === 'string' && (q.id.startsWith('surg_') || q.id.startsWith('demo_') || q.id.startsWith('ncd_') || q.id.startsWith('rad_') || q.id.startsWith('trad_'));
+              const isPrefixedId = typeof q.id === 'string' && (q.id.startsWith('surg_') || q.id.startsWith('demo_') || q.id.startsWith('ncd_') || q.id.startsWith('rad_') || q.id.startsWith('trad_') || q.id.startsWith('obgyn'));
               const userAns = chAnswers[gKey] ?? chAnswers[q.id] ?? chAnswers[String(q.id)] ??
                 globalAnswers[gKey] ?? (isPrefixedId ? globalAnswers[q.id] : undefined) ??
                 allAnswers[gKey] ?? (isPrefixedId ? allAnswers[q.id] : undefined);
@@ -539,7 +539,9 @@
         ? 'پاسخ تشریحی، مستندات علمی و درسنامه بالینی لارنس'
         : reviewCourseId === 'demography'
           ? 'پاسخ تشریحی، منطق جمعیت‌شناختی و نکات امتحانی'
-          : 'پاسخ تشریحی، مستندات علمی و نکات کلیدی';
+          : reviewCourseId === 'obgyn'
+            ? 'پاسخ تشریحی، نکات بالینی و مرور امتحانی زنان و مامایی'
+            : 'پاسخ تشریحی، مستندات علمی و نکات کلیدی';
 
       let html = '';
 
@@ -629,6 +631,62 @@
               <div>
                 <button type="button" class="btn-open-course" style="background: linear-gradient(135deg, #e11d48, #be123c);" onclick="window.medicalQuiz.openCourseTopics('${surgQuiz.id}')">
                   <span>مشاهده سرفصل‌ها و ورود به آزمون جراحی</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Card 2.2: OB/GYN (زنان و مامایی)
+      const obgynQuiz = quizzes.find(q => q.id === 'obgyn');
+      if (obgynQuiz) {
+        const obgynIndividual = (obgynQuiz.chapters && obgynQuiz.chapters.filter(c => !c.isAll)) || [];
+        const obgynChaptersCount = obgynIndividual.length;
+        const obgynTotalQuestions = obgynQuiz.totalQuestions || 0;
+        const obgynBadge = obgynQuiz.badge || `${this.toPersianDigits(obgynTotalQuestions)} سوال در ${this.toPersianDigits(obgynChaptersCount)} فصل`;
+
+        html += `
+          <div class="quiz-card quiz-card-obgyn" data-quiz-id="${obgynQuiz.id}">
+            <div>
+              <div class="quiz-card-header">
+                <span class="quiz-card-category" style="color: #db2777; background: rgba(219, 39, 119, 0.12); display: inline-flex; align-items: center; gap: 6px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="2.2" aria-hidden="true">
+                    <path d="M12 2a5 5 0 1 0 5 5 5 5 0 0 0-5-5z"></path>
+                    <path d="M12 12v10M8 18h8"></path>
+                  </svg>
+                  <span>${obgynQuiz.category || 'زنان و زایمان'}</span>
+                </span>
+                <span class="quiz-card-badge" style="background: rgba(219, 39, 119, 0.08); color: #db2777; border-color: rgba(219, 39, 119, 0.25);">
+                  ${this.toPersianDigits(obgynBadge)}
+                </span>
+              </div>
+              <h3 class="quiz-card-title">${obgynQuiz.title}</h3>
+              <p class="quiz-card-desc">${obgynQuiz.description}</p>
+            </div>
+            <div>
+              <div class="quiz-card-meta">
+                <div class="quiz-card-meta-item">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="2">
+                    <path d="M12 2a5 5 0 1 0 5 5 5 5 0 0 0-5-5z"></path>
+                    <path d="M12 12v10M8 18h8"></path>
+                  </svg>
+                  <span>${this.toPersianDigits(obgynChaptersCount)} فصل و مبحث امتحانی زنان و مامایی</span>
+                </div>
+                <div class="quiz-card-meta-item">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span>حالت آموزشی و شبیه‌ساز رسمی</span>
+                </div>
+              </div>
+              <div>
+                <button type="button" class="btn-open-course" style="background: linear-gradient(135deg, #db2777, #be185d);" onclick="window.medicalQuiz.openCourseTopics('${obgynQuiz.id}')">
+                  <span>مشاهده فصول و ورود به آزمون زنان و مامایی</span>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                     <polyline points="15 18 9 12 15 6"></polyline>
                   </svg>
@@ -949,7 +1007,7 @@
         if (questions.length > 0) {
           questions.forEach(q => {
             const qKey = q.globalId || `${ch.id}_${q.id}`;
-            const isPrefixedId = typeof q.id === 'string' && (q.id.startsWith('surg_') || q.id.startsWith('demo_') || q.id.startsWith('ncd_') || q.id.startsWith('rad_') || q.id.startsWith('trad_'));
+            const isPrefixedId = typeof q.id === 'string' && (q.id.startsWith('surg_') || q.id.startsWith('demo_') || q.id.startsWith('ncd_') || q.id.startsWith('rad_') || q.id.startsWith('trad_') || q.id.startsWith('obgyn'));
             const ans = chAnswers[qKey] ?? chAnswers[q.id] ?? chAnswers[String(q.id)] ??
                         globalAnswers[qKey] ?? (isPrefixedId ? globalAnswers[q.id] : undefined) ??
                         allAnswers[qKey] ?? (isPrefixedId ? allAnswers[q.id] : undefined);
@@ -1293,7 +1351,7 @@
       if (!q) return '';
       if (q.globalId) return String(q.globalId);
       const idStr = String(q.id || '');
-      if (idStr.startsWith('surg_') || idStr.startsWith('ncd_') || idStr.startsWith('rad_') || idStr.startsWith('demo_') || idStr.startsWith('trad_')) {
+      if (idStr.startsWith('surg_') || idStr.startsWith('ncd_') || idStr.startsWith('rad_') || idStr.startsWith('demo_') || idStr.startsWith('trad_') || idStr.startsWith('obgyn')) {
         return idStr;
       }
       const chap = q.chapterId || (this.currentQuiz && this.currentQuiz.id) || 'global';
@@ -2034,7 +2092,7 @@
       return parts.map((segment, idx) => {
         // Leave HTML tags verbatim
         if (idx % 2 === 1) return segment;
-        return segment.replace(/سوال\s+([۰-۹\d]+)(?![۰-۹\d])/g, (match, numStr, offset, fullStr) => {
+        return segment.replace(/س[وئ]و?ال\s+([۰-۹\d]+)(?![۰-۹\d])/g, (match, numStr, offset, fullStr) => {
           const before = fullStr.slice(Math.max(0, offset - 15), offset);
           const after = fullStr.slice(offset + match.length, offset + match.length + 20);
           if (/نکته\s*$/.test(before) || /^\s*(?:پایان|منبع|امتحان)/.test(after)) {
@@ -2226,15 +2284,24 @@
       `;
 
       // CARD 2: Amber/Coral Distractor Breakdown OR Verbatim Markdown Differential Section
-      let card2BodyHtml = '';
-      if (exp.distractors_markdown && exp.distractors_markdown.trim().length > 0) {
-        card2BodyHtml = `<div class="exp-distractors-rich-markdown">${this.formatMarkdownText(exp.distractors_markdown, mdOpts)}</div>`;
-      } else {
-        const wrongOptions = (question.options && Array.isArray(question.options))
-          ? question.options.filter(opt => opt.key !== question.correct_answer)
-          : [];
+      let card2Html = '';
+      const wrongOptions = (question.options && Array.isArray(question.options))
+        ? question.options.filter(opt => opt.key !== question.correct_answer)
+        : [];
+      const hasAnyDistractorContent = Boolean(
+        (exp.distractors_markdown && exp.distractors_markdown.trim().length > 0) ||
+        wrongOptions.some(opt =>
+          (opt.explanation && opt.explanation.trim().length > 0) ||
+          distractors.some(d => d.key === opt.key && d.text && d.text.trim().length > 0)
+        ) ||
+        (wrongOptions.length === 0 && distractors.some(d => d.text && d.text.trim().length > 0))
+      );
 
-        if (wrongOptions.length > 0) {
+      if (hasAnyDistractorContent) {
+        let card2BodyHtml = '';
+        if (exp.distractors_markdown && exp.distractors_markdown.trim().length > 0) {
+          card2BodyHtml = `<div class="exp-distractors-rich-markdown">${this.formatMarkdownText(exp.distractors_markdown, mdOpts)}</div>`;
+        } else if (wrongOptions.length > 0) {
           card2BodyHtml = wrongOptions.map(opt => {
             const matchedDist = distractors.find(d => d.key === opt.key);
             const whyIncorrect = opt.explanation || (matchedDist && matchedDist.text) || 'تحلیل تفکیک‌شده‌ای برای این گزینه موجود نیست.';
@@ -2277,32 +2344,30 @@
               </div>
             </div>
           `).join('');
-        } else {
-          card2BodyHtml = '<div style="font-size: 13.5px; color: var(--text-muted); padding: 8px 0;">تحلیل تفکیک‌شده‌ای برای سایر گزینه‌ها موجود نیست.</div>';
         }
-      }
 
-      const card2TitleText = exp.distractors_title
-        ? `🔍 ${exp.distractors_title}`
-        : '🔍 ۲. کالبدشکافی سایر گزینه‌ها و تشخیص‌های افتراقی';
+        const card2TitleText = exp.distractors_title
+          ? `🔍 ${exp.distractors_title}`
+          : '🔍 ۲. کالبدشکافی سایر گزینه‌ها و تشخیص‌های افتراقی';
 
-      const card2Html = `
-        <div class="exp-card exp-card-distractors">
-          <div class="exp-card-header exp-header-distractors">
-            <div class="exp-card-header-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-              <span>${this.escapeHtml(card2TitleText)}</span>
+        card2Html = `
+          <div class="exp-card exp-card-distractors">
+            <div class="exp-card-header exp-header-distractors">
+              <div class="exp-card-header-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>${this.escapeHtml(card2TitleText)}</span>
+              </div>
+              <span class="exp-badge exp-badge-amber">کالبدشکافی و افتراق</span>
             </div>
-            <span class="exp-badge exp-badge-amber">کالبدشکافی و افتراق</span>
+            <div class="exp-card-body exp-body-distractors">
+              ${card2BodyHtml}
+            </div>
           </div>
-          <div class="exp-card-body exp-body-distractors">
-            ${card2BodyHtml}
-          </div>
-        </div>
-      `;
+        `;
+      }
 
       // CARD 3: Royal Blue / Indigo Mini-Lesson Card (درسنامه مکمل لارنس)
       let card3Html = '';
@@ -2348,7 +2413,9 @@
         ? 'پاسخ تشریحی، مستندات علمی و درسنامه بالینی لارنس'
         : reviewCourseId === 'demography'
           ? 'پاسخ تشریحی، منطق جمعیت‌شناختی و نکات امتحانی'
-          : 'پاسخ تشریحی، مستندات علمی و نکات کلیدی';
+          : reviewCourseId === 'obgyn'
+            ? 'پاسخ تشریحی، نکات بالینی و مرور امتحانی زنان و مامایی'
+            : 'پاسخ تشریحی، مستندات علمی و نکات کلیدی';
 
       let html = '';
 
@@ -2769,7 +2836,9 @@
         ? 'پاسخ تشریحی، مستندات علمی و درسنامه بالینی لارنس'
         : reviewCourseId === 'demography'
           ? 'پاسخ تشریحی، منطق جمعیت‌شناختی و نکات امتحانی'
-          : 'پاسخ تشریحی، مستندات علمی و نکات کلیدی';
+          : reviewCourseId === 'obgyn'
+            ? 'پاسخ تشریحی، نکات بالینی و مرور امتحانی زنان و مامایی'
+            : 'پاسخ تشریحی، مستندات علمی و نکات کلیدی';
 
       const displayKeys = ['A', 'B', 'C', 'D'];
       let html = '';
