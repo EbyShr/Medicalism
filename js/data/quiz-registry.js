@@ -468,9 +468,9 @@
           id: 'obgyn-all',
           title: 'همه مباحث (آزمون جامع زنان و مامایی)',
           shortTitle: 'آزمون جامع زنان و مامایی',
-          badge: "490 سوال",
-          totalQuestions: 490,
-          estimatedMinutes: 490,
+          badge: "657 سوال",
+          totalQuestions: 657,
+          estimatedMinutes: 657,
           isAll: true
         },
         {
@@ -507,7 +507,7 @@
           totalQuestions: 31,
           estimatedMinutes: 31,
           fileUrl: "./data/quizzes/obgyn_ch03_quiz.json",
-          dataScript: "./data/quizzes/obgyn_ch03_data.js?v=20261228",
+          dataScript: "./data/quizzes/obgyn_ch03_data.js?v=20261228d",
           globalVar: "OBGYN_CH03_DATA",
           fallbackQuestions: (typeof window !== 'undefined' && Array.isArray(window.OBGYN_CH03_DATA)) ? window.OBGYN_CH03_DATA : [],
           description: "مجموعه 31 سوال امتحانی «اخلاق، مسئولیت و ایمنی» بر اساس زنان و مامایی ۱ (QB Series - مؤسسه فرهنگی انتشاراتی دکتر کامران احمدی) با پاسخنامه تشریحی."
@@ -559,7 +559,7 @@
           totalQuestions: 37,
           estimatedMinutes: 37,
           fileUrl: "./data/quizzes/obgyn_ch07_quiz.json",
-          dataScript: "./data/quizzes/obgyn_ch07_data.js?v=20261228",
+          dataScript: "./data/quizzes/obgyn_ch07_data.js?v=20261228d",
           globalVar: "OBGYN_CH07_DATA",
           fallbackQuestions: (typeof window !== 'undefined' && Array.isArray(window.OBGYN_CH07_DATA)) ? window.OBGYN_CH07_DATA : [],
           description: "مجموعه 37 سوال امتحانی «ژنتیک در زنان و مامایی» بر اساس زنان و مامایی ۱ (QB Series - مؤسسه فرهنگی انتشاراتی دکتر کامران احمدی) با پاسخنامه تشریحی."
@@ -628,6 +628,71 @@
           globalVar: "OBGYN_CH12_DATA",
           fallbackQuestions: (typeof window !== 'undefined' && Array.isArray(window.OBGYN_CH12_DATA)) ? window.OBGYN_CH12_DATA : [],
           description: "مجموعه 33 سوال امتحانی «خونریزی پس از زایمان (PPH)» بر اساس QB Series - زنان و مامایی ۱ با پاسخنامه تشریحی."
+        },
+        {
+          id: "obgyn-ch13",
+          title: "فصل ۱۳: حاملگی چندقلویی",
+          shortTitle: "حاملگی چندقلویی",
+          badge: "37 سوال",
+          totalQuestions: 37,
+          estimatedMinutes: 37,
+          fileUrl: "./data/quizzes/obgyn_ch13_quiz.json",
+          dataScript: "./data/quizzes/obgyn_ch13_data.js?v=20261228d",
+          globalVar: "OBGYN_CH13_DATA",
+          fallbackQuestions: (typeof window !== 'undefined' && Array.isArray(window.OBGYN_CH13_DATA)) ? window.OBGYN_CH13_DATA : [],
+          description: "مجموعه 37 سوال امتحانی «حاملگی چندقلویی» بر اساس زنان و مامایی ۱ (QB Series - مؤسسه فرهنگی انتشاراتی دکتر کامران احمدی) با پاسخنامه تشریحی."
+        },
+        {
+          id: "obgyn-ch14",
+          title: "فصل ۱۴: اختلالات رشد جنین (محدودیت رشد جنینی و ماکروزومی)",
+          shortTitle: "FGR و ماکروزومی",
+          badge: "31 سوال",
+          totalQuestions: 31,
+          estimatedMinutes: 31,
+          fileUrl: "./data/quizzes/obgyn_ch14_quiz.json",
+          dataScript: "./data/quizzes/obgyn_ch14_data.js?v=20261228d",
+          globalVar: "OBGYN_CH14_DATA",
+          fallbackQuestions: (typeof window !== 'undefined' && Array.isArray(window.OBGYN_CH14_DATA)) ? window.OBGYN_CH14_DATA : [],
+          description: "مجموعه 31 سوال امتحانی «FGR و ماکروزومی» بر اساس زنان و مامایی ۱ (QB Series - مؤسسه فرهنگی انتشاراتی دکتر کامران احمدی) با پاسخنامه تشریحی."
+        },
+        {
+          id: "obgyn-ch15",
+          title: "فصل ۱۵: پره‌ترم لیبر",
+          shortTitle: "لیبر پره‌ترم",
+          badge: "31 سوال",
+          totalQuestions: 31,
+          estimatedMinutes: 31,
+          fileUrl: "./data/quizzes/obgyn_ch15_quiz.json",
+          dataScript: "./data/quizzes/obgyn_ch15_data.js?v=20261228d",
+          globalVar: "OBGYN_CH15_DATA",
+          fallbackQuestions: (typeof window !== 'undefined' && Array.isArray(window.OBGYN_CH15_DATA)) ? window.OBGYN_CH15_DATA : [],
+          description: "مجموعه 31 سوال امتحانی «لیبر پره‌ترم» بر اساس زنان و مامایی ۱ (QB Series - مؤسسه فرهنگی انتشاراتی دکتر کامران احمدی) با پاسخنامه تشریحی."
+        },
+        {
+          id: "obgyn-ch16",
+          title: "فصل ۱۶: خونریزی‌های سه ماهه سوّم حاملگی",
+          shortTitle: "خونریزی سه‌ماهه سوم",
+          badge: "43 سوال",
+          totalQuestions: 43,
+          estimatedMinutes: 43,
+          fileUrl: "./data/quizzes/obgyn_ch16_quiz.json",
+          dataScript: "./data/quizzes/obgyn_ch16_data.js?v=20261228d",
+          globalVar: "OBGYN_CH16_DATA",
+          fallbackQuestions: (typeof window !== 'undefined' && Array.isArray(window.OBGYN_CH16_DATA)) ? window.OBGYN_CH16_DATA : [],
+          description: "مجموعه 43 سوال امتحانی «خونریزی سه‌ماهه سوم» بر اساس زنان و مامایی ۱ (سری QB - مؤسسه فرهنگی انتشاراتی دکتر کامران احمدی) با پاسخنامه تشریحی."
+        },
+        {
+          id: "obgyn-ch17",
+          title: "فصل ۱۷: پارگی پیش از موعد پرده‌ها",
+          shortTitle: "پارگی زودرس پرده‌ها (PROM)",
+          badge: "25 سوال",
+          totalQuestions: 25,
+          estimatedMinutes: 25,
+          fileUrl: "./data/quizzes/obgyn_ch17_quiz.json",
+          dataScript: "./data/quizzes/obgyn_ch17_data.js?v=20261228d",
+          globalVar: "OBGYN_CH17_DATA",
+          fallbackQuestions: (typeof window !== 'undefined' && Array.isArray(window.OBGYN_CH17_DATA)) ? window.OBGYN_CH17_DATA : [],
+          description: "مجموعه 25 سوال امتحانی «پارگی زودرس پرده‌ها (PROM)» بر اساس زنان و مامایی ۱ (QB Series - مؤسسه فرهنگی انتشاراتی دکتر کامران احمدی) با پاسخنامه تشریحی."
         }
       ]
     },

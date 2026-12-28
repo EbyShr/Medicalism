@@ -403,15 +403,33 @@ def _strip_boilerplate_ref_artifacts(text: str) -> str:
         "",
         s,
     )
+    # Remove dangling figure/page referrals like "به شکل صفحه بعد مراجعه شود."
+    s = re.sub(
+        r"\s*به\s+(?:شکل|تصویر|نمودار)\s+(?:ارائه\s+شده\s+)?(?:در\s+)?(?:صفحه\s+بعد|بالای\s+صفحه)\s+مراجعه\s+شود\.?",
+        "",
+        s,
+    )
     # Remove standalone or inline-leading pre-pasted reference header ("**متن پاسخ مرجع (سئوال ۱۵):** ...")
     s = re.sub(
         r"(?m)^(?:>\s*)?\*\*[^*\n]*?متن\s+(?:کامل\s+)?(?:پاسخ\s+)?مرجع[^*\n]*?\*\*:?\s*",
         "",
         s,
     )
-    # Remove parenthetical "(متن پاسخ مرجع سئوال ۱)" or "(مربوط به پاسخ سئوال ۱۰)" from headings/captions
+    # Convert "**متن ارجاع[‌ ]?[داده[‌ ]?]?شده از پاسخنامه سئوال X (عنوان):**" to "**عنوان:**"
     s = re.sub(
-        r"\s*\(\s*(?:متن\s+(?:کامل\s+)?(?:پاسخ\s+)?مرجع|مربوط\s+به\s+(?:پاسخ\s+)?س[وئؤ]و?ال(?:ات)?)\s*[^)]*\)",
+        r"(?m)^(?:>\s*)?\*\*متن\s+ارجاع(?:[\u200c\s]*داده)?[\u200c\s]*شده\s+از\s+پاسخ(?:نامه)?\s+س[وئؤ]و?ال(?:ات)?[^*(\n]*?\(([^)\n]+)\)[^*\n]*?\*\*:?\s*",
+        r"**\1:**\n",
+        s,
+    )
+    # Remove plain "**متن ارجاع[‌ ]?[داده[‌ ]?]?شده از پاسخ[نامه] سئوالات X و Y:**" headers
+    s = re.sub(
+        r"(?m)^(?:>\s*)?\*\*[^*\n]*?متن\s+ارجاع(?:[\u200c\s]*داده)?[\u200c\s]*شده\s+از\s+پاسخ(?:نامه)?[^*\n]*?\*\*:?\s*",
+        "",
+        s,
+    )
+    # Remove parenthetical "(متن پاسخ مرجع سئوال ۱)" or "(مربوط به پاسخ سئوال ۱۰)" or "(از پاسخ سئوال ۶)" from headings/captions
+    s = re.sub(
+        r"\s*\(\s*(?:متن\s+(?:کامل\s+)?(?:پاسخ\s+)?مرجع|(?:مربوط\s+به|از)\s+(?:پاسخ\s+)?س[وئؤ]و?ال(?:ات)?)\s*[^)]*\)",
         "",
         s,
     )
@@ -1207,6 +1225,7 @@ def process_chapter(
     apply_fix: bool = False,
     balance_shuffle: bool = False,
     dry_run: bool = False,
+    version_tag: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Run full ingestion, normalization, validation, and export for one OB/GYN chapter."""
     slug = normalize_slug(raw_slug, raw_root)
@@ -1236,7 +1255,7 @@ def process_chapter(
 
     json_path, js_path = export_chapter_files(slug, questions, out_dir=out_dir)
     v2_index = load_v2_obgyn_index(v2_index_path)
-    meta = build_chapter_meta(slug, chapter_id, questions, raw_meta, v2_index)
+    meta = build_chapter_meta(slug, chapter_id, questions, raw_meta, v2_index, version_tag=version_tag)
     manifest = update_manifest(meta, manifest_path=manifest_path)
     sync_quiz_registry_js(manifest, registry_path=registry_path)
 
@@ -1260,6 +1279,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     parser.add_argument("--dry-run", action="store_true", help="Validate and report without writing files")
     parser.add_argument("--raw-dir", default=str(DEFAULT_RAW_ROOT), help="Override raw root directory")
+    parser.add_argument("--version", default=None, help="Override cache-busting ?v= tag for dataScript")
 
     args = parser.parse_args(argv)
     raw_root = Path(args.raw_dir)
@@ -1289,6 +1309,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 apply_fix=args.fix,
                 balance_shuffle=args.balance_shuffle,
                 dry_run=args.dry_run,
+                version_tag=args.version,
             )
     except ValueError as exc:
         print(f"\nABORTED: {exc}", file=sys.stderr)
