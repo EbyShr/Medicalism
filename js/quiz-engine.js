@@ -98,6 +98,7 @@
       
       this.dom.questionCard = document.getElementById('quizQuestionCard');
       this.dom.questionStem = document.getElementById('questionStem');
+      this.dom.questionStemMedia = document.getElementById('questionStemMedia');
       this.dom.optionsList = document.getElementById('optionsList');
       this.dom.shortAnswerActionBox = document.getElementById('shortAnswerActionBox');
       this.dom.explanationCard = document.getElementById('explanationCard');
@@ -1554,9 +1555,29 @@
     /* ==========================================================================
        VIEW 2: QUESTION RENDERING & INTERACTIONS
        ========================================================================== */
+    renderStemImageHtml(q) {
+      if (!q || !q.stem_image || !q.stem_image.src) return '';
+      const src = String(q.stem_image.src || '').trim();
+      if (!src) return '';
+      const alt = String(q.stem_image.alt || `تصویر سوال ${q.number || ''}`).trim();
+      const caption = String(q.stem_image.caption || '').trim();
+      return `
+        <figure class="quiz-stem-figure">
+          <div class="quiz-stem-img-frame">
+            <img src="${this.escapeHtml(src)}" alt="${this.escapeHtml(alt)}" loading="lazy" decoding="async" class="quiz-stem-img">
+          </div>
+          ${caption ? `<figcaption class="quiz-stem-caption">${this.escapeHtml(caption)}</figcaption>` : ''}
+        </figure>
+      `;
+    }
+
     renderCurrentQuestion() {
       if (this.filteredQuestions.length === 0) {
         this.dom.questionStem.textContent = "هیچ سوالی با این فیلتر یافت نشد.";
+        if (this.dom.questionStemMedia) {
+          this.dom.questionStemMedia.innerHTML = "";
+          this.dom.questionStemMedia.style.display = "none";
+        }
         this.dom.optionsList.innerHTML = "";
         this.dom.explanationCard.style.display = "none";
         return;
@@ -1681,6 +1702,11 @@
 
       // Question Stem (supports inline bold/math/multiline formatting cleanly)
       this.dom.questionStem.innerHTML = this.formatMarkdownText(q.stem || '', { questionNumber: q.number });
+      if (this.dom.questionStemMedia) {
+        const stemImgHtml = this.renderStemImageHtml(q);
+        this.dom.questionStemMedia.innerHTML = stemImgHtml;
+        this.dom.questionStemMedia.style.display = stemImgHtml ? 'block' : 'none';
+      }
 
       // Per-Question Pacing Timer Handling
       if (isAnswered) {
@@ -2876,6 +2902,7 @@
             </div>
 
             <div class="quiz-stem">${this.escapeHtml(q.stem)}</div>
+            ${this.renderStemImageHtml(q)}
 
             <div class="quiz-options-list">
               ${opts.map((opt, optIdx) => {

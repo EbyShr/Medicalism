@@ -46,7 +46,7 @@ CORRECT_OPTION_EXPLANATION = "گزینه صحیح؛ مطابق تحلیل کام
 SUPPORTED_RAW_EXTS = {".json", ".txt", ".md"}
 DIGIT_TRANS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 
-CROSS_REF_RE = re.compile(r"^به\s+پاسخ\s+س[وئ]و?ال\s+([۰-۹٠-٩\d]+)\s+مراجعه\s+شود\.?\s*$")
+CROSS_REF_RE = re.compile(r"^به\s+(?:جدول\s+ارائه\s+شده\s+در\s+)?پاسخ\s+(?:به\s+)?س[وئؤ]و?ال\s+([۰-۹٠-٩\d]+)\s+مراجعه\s+شود\.?\s*$")
 
 
 def natural_sort_key(text: str) -> List[Any]:
@@ -634,6 +634,16 @@ def normalize_questions(
             q_obj["is_frequent"] = True
 
         q_obj["stem"] = stem
+        raw_stem_img = raw_q.get("stem_image")
+        if isinstance(raw_stem_img, dict) and str(raw_stem_img.get("src") or "").strip():
+            stem_img_obj: Dict[str, str] = {
+                "src": str(raw_stem_img.get("src") or "").strip(),
+                "alt": str(raw_stem_img.get("alt") or f"تصویر سوال {idx}").strip(),
+            }
+            caption = str(raw_stem_img.get("caption") or "").strip()
+            if caption:
+                stem_img_obj["caption"] = caption
+            q_obj["stem_image"] = stem_img_obj
         q_obj["options"] = final_options
         q_obj["correct_answer"] = final_correct
         if raw_q.get("correct_answer_text"):
