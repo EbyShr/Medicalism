@@ -29,6 +29,7 @@
       this.flags = new Set(); // Set of questionIds
       this.isSubmitted = false;
       this.activeTopic = 'all';
+      this.shuffleOrder = this.loadShufflePreference();
       this.timerSeconds = 0;
       this.timerInterval = null;
 
@@ -48,6 +49,10 @@
     init() {
       this.cacheDom();
       this.bindGlobalEvents();
+      this.updateShuffleOrderUi();
+      if (window.QuizHighlighter && typeof window.QuizHighlighter.init === 'function') {
+        window.QuizHighlighter.init();
+      }
       this.handleUrlParams();
       if (!this.dom.activeView || this.dom.activeView.style.display !== 'block') {
         this.renderHub();
@@ -69,6 +74,8 @@
       this.dom.courseDesc = document.getElementById('courseDesc');
       this.dom.courseModeStudy = document.getElementById('courseModeStudy');
       this.dom.courseModeExam = document.getElementById('courseModeExam');
+      this.dom.courseOrderSequential = document.getElementById('courseOrderSequential');
+      this.dom.courseOrderShuffled = document.getElementById('courseOrderShuffled');
       this.dom.courseTopicDropdown = document.getElementById('courseTopicDropdown');
       this.dom.courseDropdownTrigger = document.getElementById('courseDropdownTrigger');
       this.dom.courseDropdownSelectedText = document.getElementById('courseDropdownSelectedText');
@@ -90,6 +97,7 @@
       this.dom.timerWrapper = document.getElementById('quizTimerWrapper');
       this.dom.batchIndicatorBadge = document.getElementById('batchIndicatorBadge');
       this.dom.batchIndicatorText = document.getElementById('batchIndicatorText');
+      this.dom.btnToggleShuffleOrder = document.getElementById('btnToggleShuffleOrder');
       this.dom.btnShuffleOrder = document.getElementById('btnShuffleOrder');
       
       this.dom.btnFlag = document.getElementById('btnFlagQuestion');
@@ -982,7 +990,8 @@
       // Populate Dropdown
       this.renderCourseTopicDropdown(course);
 
-      // Update Filter Bar Controls (mode, button text)
+      // Update Filter Bar Controls (mode, shuffle order, button text)
+      this.updateShuffleOrderUi();
       this.updateCourseFilterBar();
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1071,12 +1080,12 @@
                     <span>📖 شروع مرور ترتیبی (آموزشی)</span>
                   </button>
                 ` : `
-                  <button type="button" class="btn-mode-study" onclick="window.medicalQuiz.startSingleChapterQuiz('${ch.id}', 'study')" title="مطالعه آموزشی فقط این مبحث به صورت تصادفی">
+                  <button type="button" class="btn-mode-study" onclick="window.medicalQuiz.startSingleChapterQuiz('${ch.id}', 'study')" title="مطالعه آموزشی این مبحث">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                       <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
                       <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
                     </svg>
-                    <span>آموزشی (تصادفی)</span>
+                    <span>${this.shuffleOrder ? 'آموزشی (تصادفی)' : 'آموزشی (ترتیبی)'}</span>
                   </button>
                   <button type="button" class="btn-mode-exam" onclick="window.medicalQuiz.startSingleChapterQuiz('${ch.id}', 'exam')" title="شبیه‌ساز آزمون فقط این مبحث">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -1236,7 +1245,7 @@
         if (selectedCount === 0) {
           this.dom.btnStartConfiguredText.textContent = 'لطفاً حداقل یک مبحث را انتخاب کنید';
         } else if (this.selectedCourseMode === 'study') {
-          this.dom.btnStartConfiguredText.textContent = `شروع حالت آموزشی (${totalSelectedQuestions} سوال با چیدمان تصادفی)`;
+          this.dom.btnStartConfiguredText.textContent = `شروع حالت آموزشی (${totalSelectedQuestions} سوال • ${this.shuffleOrder ? 'چیدمان تصادفی' : 'ترتیب ۱ تا آخر'})`;
           if (this.dom.btnStartConfiguredQuiz) {
             this.dom.btnStartConfiguredQuiz.classList.remove('is-exam-mode');
           }
@@ -1379,6 +1388,7 @@
       const de = question.detailed_explanation;
       if (de && typeof de === 'object') {
         if (typeof de.rationale === 'string' && de.rationale.trim().length > 0) return true;
+        if (typeof de.reminder === 'string' && de.reminder.trim().length > 0) return true;
         if (typeof de.distractors_markdown === 'string' && de.distractors_markdown.trim().length > 0) return true;
         if (typeof de.mini_lesson === 'string' && de.mini_lesson.trim().length > 0) return true;
         if (typeof de.lawrence_lesson === 'string' && de.lawrence_lesson.trim().length > 0) return true;
@@ -1386,6 +1396,63 @@
         if (dists.some(d => d && typeof d.text === 'string' && d.text.trim().length > 0)) return true;
       }
       return false;
+    }
+
+    loadShufflePreference() {
+      try {
+        const stored = localStorage.getItem('med_quiz_shuffle_order');
+        if (stored === 'false') return false;
+        if (stored === 'true') return true;
+      } catch (e) {}
+      return true;
+    }
+
+    saveShufflePreference() {
+      try {
+        localStorage.setItem('med_quiz_shuffle_order', this.shuffleOrder ? 'true' : 'false');
+      } catch (e) {}
+    }
+
+    isShufflingActive(quiz = this.currentQuiz) {
+      return this.mode === 'study' && !this.isSequentialOnlyQuiz(quiz) && this.shuffleOrder;
+    }
+
+    updateShuffleOrderUi() {
+      if (this.dom.courseOrderSequential && this.dom.courseOrderShuffled) {
+        this.dom.courseOrderSequential.classList.toggle('is-active-study', !this.shuffleOrder);
+        this.dom.courseOrderShuffled.classList.toggle('is-active-study', this.shuffleOrder);
+      }
+      if (this.dom.btnToggleShuffleOrder) {
+        this.dom.btnToggleShuffleOrder.classList.toggle('is-sequential-active', !this.shuffleOrder);
+        this.dom.btnToggleShuffleOrder.innerHTML = this.shuffleOrder
+          ? '<span>🔀 ترتیب: تصادفی (خاموش کردن بُر)</span>'
+          : '<span>🔢 ترتیب: ۱ تا آخر (بُرزدن: خاموش)</span>';
+      }
+    }
+
+    setShuffleOrder(enabled) {
+      this.shuffleOrder = Boolean(enabled);
+      this.saveShufflePreference();
+      this.updateShuffleOrderUi();
+      const course = window.QuizRegistry.getQuizById(this.currentCourseId || 'ncd');
+      if (course && this.dom.courseView && this.dom.courseView.style.display !== 'none') {
+        this.renderCourseChaptersGrid(course);
+        this.updateCourseFilterBar();
+      }
+      if (this.dom.activeView && this.dom.activeView.style.display !== 'none' && Array.isArray(this.allQuestions) && this.allQuestions.length > 0 && this.mode === 'study' && !this.isSequentialOnlyQuiz()) {
+        const curQ = this.filteredQuestions && this.filteredQuestions[this.currentIndex];
+        const curKey = curQ ? this.getQuestionKey(curQ) : null;
+        this.filteredQuestions = this.isShufflingActive()
+          ? this.prepareQuestionsForSession(this.shuffleArray([...this.allQuestions]))
+          : this.prepareQuestionsForSession([...this.allQuestions]);
+        const foundIdx = curKey ? this.filteredQuestions.findIndex(item => this.getQuestionKey(item) === curKey) : -1;
+        this.currentIndex = foundIdx >= 0 ? foundIdx : 0;
+        this.renderCurrentQuestion();
+      }
+    }
+
+    toggleShuffleOrder() {
+      this.setShuffleOrder(!this.shuffleOrder);
     }
 
     canShuffleOptions(question) {
@@ -1416,6 +1483,7 @@
 
     prepareQuestionsForSession(questions) {
       if (!Array.isArray(questions)) return [];
+      if (!this.isShufflingActive()) return questions;
       return questions.map(q => {
         if (!q || this.hasExplanationContent(q) || !this.canShuffleOptions(q)) {
           return q;
@@ -1429,8 +1497,8 @@
     }
 
     shuffleCurrentQuestions() {
-      if (this.isSequentialOnlyQuiz()) return;
-      if (this.mode !== 'study' || !this.allQuestions || this.allQuestions.length === 0) return;
+      if (!this.isShufflingActive()) return;
+      if (!this.allQuestions || this.allQuestions.length === 0) return;
       this.filteredQuestions = this.prepareQuestionsForSession(this.shuffleArray([...this.allQuestions]));
       this.currentIndex = 0;
       this.answers = {};
@@ -1507,7 +1575,7 @@
           this.restoreState();
         }
 
-        if (this.mode === 'study' && !isSequential) {
+        if (this.isShufflingActive(quizMeta)) {
           // Shuffle all questions in randomized order across selected topics!
           this.filteredQuestions = this.prepareQuestionsForSession(this.shuffleArray([...this.allQuestions]));
           this.currentIndex = 0;
@@ -1613,10 +1681,10 @@
 
       // Meta & Header
       if (this.dom.questionCounter) {
-        if (isSequential) {
+        if (isSequential || (this.mode === 'study' && !this.shuffleOrder)) {
           const dispNum = q.number || (this.currentIndex + 1);
           this.dom.questionCounter.textContent = `سوال ${this.toPersianDigits(dispNum)} از ${this.toPersianDigits(this.filteredQuestions.length)} (مرور ترتیبی)`;
-        } else if (this.mode === 'study') {
+        } else if (this.isShufflingActive()) {
           this.dom.questionCounter.textContent = `سوال ${this.currentIndex + 1} از ${this.filteredQuestions.length} (چیدمان تصادفی)`;
         } else {
           this.dom.questionCounter.textContent = `سوال ${this.currentIndex + 1} از ${this.filteredQuestions.length}`;
@@ -1656,7 +1724,8 @@
         this.dom.progressBar.style.width = `${percent}%`;
       }
 
-      // Batch Indicator & Shuffle in Active View
+      // Batch Indicator & Shuffle Toggle in Active View
+      this.updateShuffleOrderUi();
       if (isSequential) {
         if (this.dom.batchIndicatorBadge) {
           this.dom.batchIndicatorBadge.style.display = 'inline-flex';
@@ -1664,6 +1733,9 @@
         }
         if (this.dom.batchIndicatorText) {
           this.dom.batchIndicatorText.textContent = `🔢 مرور ترتیبی و پیوسته (سوال ۱ تا ${this.toPersianDigits(this.filteredQuestions.length)})`;
+        }
+        if (this.dom.btnToggleShuffleOrder) {
+          this.dom.btnToggleShuffleOrder.style.display = 'none';
         }
         if (this.dom.btnShuffleOrder) {
           this.dom.btnShuffleOrder.style.display = 'none';
@@ -1674,13 +1746,18 @@
       } else if (this.mode === 'study') {
         if (this.dom.batchIndicatorBadge) {
           this.dom.batchIndicatorBadge.style.display = 'inline-flex';
-          this.dom.batchIndicatorBadge.classList.remove('is-sequential-badge');
+          this.dom.batchIndicatorBadge.classList.toggle('is-sequential-badge', !this.shuffleOrder);
         }
         if (this.dom.batchIndicatorText) {
-          this.dom.batchIndicatorText.textContent = 'چیدمان تصادفی سوالات';
+          this.dom.batchIndicatorText.textContent = this.shuffleOrder
+            ? 'چیدمان تصادفی سوالات'
+            : `ترتیب اصلی سوالات (۱ تا ${this.toPersianDigits(this.filteredQuestions.length)})`;
+        }
+        if (this.dom.btnToggleShuffleOrder) {
+          this.dom.btnToggleShuffleOrder.style.display = 'inline-flex';
         }
         if (this.dom.btnShuffleOrder) {
-          this.dom.btnShuffleOrder.style.display = 'inline-flex';
+          this.dom.btnShuffleOrder.style.display = this.shuffleOrder ? 'inline-flex' : 'none';
         }
         if (this.dom.btnNextBatch) {
           this.dom.btnNextBatch.style.display = 'none';
@@ -1689,6 +1766,9 @@
         if (this.dom.batchIndicatorBadge) {
           this.dom.batchIndicatorBadge.style.display = 'none';
           this.dom.batchIndicatorBadge.classList.remove('is-sequential-badge');
+        }
+        if (this.dom.btnToggleShuffleOrder) {
+          this.dom.btnToggleShuffleOrder.style.display = 'none';
         }
         if (this.dom.btnShuffleOrder) {
           this.dom.btnShuffleOrder.style.display = 'none';
@@ -1719,12 +1799,18 @@
         }
       }
 
-      // Question Stem (supports inline bold/math/multiline formatting cleanly)
+      // Question Stem (supports inline bold/math/multiline formatting + highlighting)
+      this.dom.questionStem.setAttribute('data-hl-qkey', qKey);
+      this.dom.questionStem.setAttribute('data-hl-zone', 'stem');
       this.dom.questionStem.innerHTML = this.formatMarkdownText(q.stem || '', { questionNumber: q.number });
       if (this.dom.questionStemMedia) {
         const stemImgHtml = this.renderStemImageHtml(q);
         this.dom.questionStemMedia.innerHTML = stemImgHtml;
         this.dom.questionStemMedia.style.display = stemImgHtml ? 'block' : 'none';
+      }
+      if (this.dom.optionsList) {
+        this.dom.optionsList.setAttribute('data-hl-qkey', qKey);
+        this.dom.optionsList.setAttribute('data-hl-zone', 'options');
       }
 
       // Per-Question Pacing Timer Handling
@@ -1838,9 +1924,14 @@
         this.dom.optionsList.querySelectorAll('.quiz-option').forEach(el => {
           const key = el.getAttribute('data-option-key');
 
-          // Normal click on option selects it (unless strike button was clicked)
+          // Normal click on option selects it (unless strike button, highlight mark, or active text selection)
           el.addEventListener('click', (e) => {
             if (e.target.closest('.btn-option-strikethrough')) return;
+            if (e.target.closest('mark.user-highlight')) return;
+            try {
+              const sel = window.getSelection ? window.getSelection() : null;
+              if (sel && !sel.isCollapsed && sel.toString().trim().length > 0) return;
+            } catch (err) {}
             this.handleOptionSelection(key);
           });
 
@@ -1872,12 +1963,23 @@
 
       // Render Explanation Card (Immediately in Study Mode after answering, or in Exam Review — ONLY if explanation exists)
       if (showFeedback && this.hasExplanationContent(q)) {
+        this.dom.explanationCard.setAttribute('data-hl-qkey', qKey);
+        this.dom.explanationCard.setAttribute('data-hl-zone', 'explanation');
         this.renderExplanationCard(q);
         this.dom.explanationCard.style.display = 'block';
       } else {
         if (this.dom.explanationBannersStack) this.dom.explanationBannersStack.innerHTML = '';
         if (this.dom.explanationCardsContainer) this.dom.explanationCardsContainer.innerHTML = '';
-        if (this.dom.explanationCard) this.dom.explanationCard.style.display = 'none';
+        if (this.dom.explanationCard) {
+          if (typeof this.dom.explanationCard.removeAttribute === 'function') {
+            this.dom.explanationCard.removeAttribute('data-hl-qkey');
+          }
+          this.dom.explanationCard.style.display = 'none';
+        }
+      }
+
+      if (window.QuizHighlighter && typeof window.QuizHighlighter.restoreForContainer === 'function') {
+        window.QuizHighlighter.restoreForContainer(this.dom.questionCard);
       }
 
       // Nav buttons state
@@ -2300,34 +2402,70 @@
     generateExplanationCardsHtml(question) {
       if (!question || !this.hasExplanationContent(question)) return '';
       const exp = question.detailed_explanation || {};
-      const rationale = exp.rationale || "تحلیل گزینه صحیح ثبت نشده است.";
+      const rationale = (exp.rationale || '').trim();
+      const hasRationale = rationale.length > 0;
+      const reminder = (exp.reminder || '').trim();
+      const hasReminder = reminder.length > 0;
       const distractors = this.getDistractorsList(exp.distractors_correction);
       const miniLesson = exp.mini_lesson || exp.lawrence_lesson || '';
       const enableQLinks = Boolean(this.isSequentialOnlyQuiz() || question.chapterId === 'surgery-recent-recalls');
       const mdOpts = { questionNumber: question.number, enableQuestionLinks: enableQLinks };
 
       // CARD 1: Emerald Green Rationale Card (تحلیل پاسخ صحیح و منطق بالینی)
-      const card1TitleText = exp.rationale_title
-        ? `✅ ${exp.rationale_title}${question.correct_answer ? ` (گزینه [${question.correct_answer}])` : ''}`
-        : `✅ ۱. تحلیل پاسخ صحیح و مسیر مدیریت بیمار${question.correct_answer ? ` (گزینه [${question.correct_answer}])` : ''}`;
+      let card1Html = '';
+      if (hasRationale) {
+        const card1TitleText = exp.rationale_title
+          ? `✅ ${exp.rationale_title}${question.correct_answer ? ` (گزینه [${question.correct_answer}])` : ''}`
+          : `✅ ۱. تحلیل پاسخ صحیح و مسیر مدیریت بیمار${question.correct_answer ? ` (گزینه [${question.correct_answer}])` : ''}`;
 
-      const card1Html = `
-        <div class="exp-card exp-card-correct">
-          <div class="exp-card-header exp-header-correct">
-            <div class="exp-card-header-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-              <span>${this.escapeHtml(card1TitleText)}</span>
+        card1Html = `
+          <div class="exp-card exp-card-correct">
+            <div class="exp-card-header exp-header-correct">
+              <div class="exp-card-header-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <span>${this.escapeHtml(card1TitleText)}</span>
+              </div>
+              <span class="exp-badge exp-badge-emerald">پاسخ قطعی رفرنس</span>
             </div>
-            <span class="exp-badge exp-badge-emerald">پاسخ قطعی رفرنس</span>
+            <div class="exp-card-body exp-body-correct">
+              ${this.formatMarkdownText(rationale, mdOpts)}
+              ${!hasReminder ? this.renderExplanationImagesHtml(exp, question.number) : ''}
+            </div>
           </div>
-          <div class="exp-card-body exp-body-correct">
-            ${this.formatMarkdownText(rationale, mdOpts)}
-            ${this.renderExplanationImagesHtml(exp, question.number)}
+        `;
+      }
+
+      // CARD 1.5: Dedicated Reminder Box (یادآوری) for repeated / referenced topics
+      let reminderCardHtml = '';
+      if (hasReminder) {
+        const remTitleBase = exp.reminder_title || 'یادآوری';
+        const remTitleText = (!hasRationale && question.correct_answer)
+          ? `💡 ${remTitleBase} (پاسخ صحیح: گزینه [${question.correct_answer}])`
+          : `💡 ${remTitleBase}`;
+        const remBadge = hasRationale ? 'مرور کامل مبحث مرجع' : 'مرور نکته مرجع';
+
+        reminderCardHtml = `
+          <div class="exp-card exp-card-reminder">
+            <div class="exp-card-header exp-header-reminder">
+              <div class="exp-card-header-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                  <path d="M9 18h6"></path>
+                  <path d="M10 22h4"></path>
+                  <path d="M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.2 1 2v.3h6v-.3c0-.8.3-1.5 1-2A7 7 0 0 0 12 2z"></path>
+                </svg>
+                <span>${this.escapeHtml(remTitleText)}</span>
+              </div>
+              <span class="exp-badge exp-badge-reminder">${remBadge}</span>
+            </div>
+            <div class="exp-card-body exp-body-reminder">
+              ${this.formatMarkdownText(reminder, mdOpts)}
+              ${this.renderExplanationImagesHtml(exp, question.number)}
+            </div>
           </div>
-        </div>
-      `;
+        `;
+      }
 
       // CARD 2: Amber/Coral Distractor Breakdown OR Verbatim Markdown Differential Section
       let card2Html = '';
@@ -2444,6 +2582,7 @@
       return `
         <div class="exp-cards-container">
           ${card1Html}
+          ${reminderCardHtml}
           ${card2Html}
           ${card3Html}
         </div>
@@ -2602,7 +2741,7 @@
           btnClasses.push('is-answered');
         }
 
-        const displayNum = this.isSequentialOnlyQuiz() && q.number ? q.number : (idx + 1);
+        const displayNum = (this.isSequentialOnlyQuiz() || (this.mode === 'study' && !this.shuffleOrder)) && q.number ? q.number : (idx + 1);
         gridHtml += `
           <button type="button" class="${btnClasses.join(' ')}" onclick="window.medicalQuiz.jumpToQuestion(${idx})">
             <span>${this.toPersianDigits(displayNum)}</span>
@@ -2638,7 +2777,7 @@
       if (this.mode === newMode) return;
       this.mode = newMode;
       
-      if (this.mode === 'study' && !this.isSequentialOnlyQuiz()) {
+      if (this.isShufflingActive()) {
         this.filteredQuestions = this.prepareQuestionsForSession(this.shuffleArray([...this.allQuestions]));
         this.currentIndex = 0;
       } else {
@@ -2661,7 +2800,7 @@
           if (studyLabel) studyLabel.textContent = 'حالت تمرینی و درسنامه';
         } else {
           this.dom.btnExamMode.style.display = 'inline-flex';
-          if (studyLabel) studyLabel.textContent = 'آموزشی (۵تایی)';
+          if (studyLabel) studyLabel.textContent = 'آموزشی';
         }
 
         if (isPracticeOnly || this.mode === 'study') {
@@ -2921,10 +3060,10 @@
               `}
             </div>
 
-            <div class="quiz-stem">${this.escapeHtml(q.stem)}</div>
+            <div class="quiz-stem" data-hl-qkey="${this.escapeHtml(qKey)}" data-hl-zone="stem">${this.escapeHtml(q.stem)}</div>
             ${this.renderStemImageHtml(q)}
 
-            <div class="quiz-options-list">
+            <div class="quiz-options-list" data-hl-qkey="${this.escapeHtml(qKey)}" data-hl-zone="options">
               ${opts.map((opt, optIdx) => {
                 let cls = ['quiz-option', 'is-disabled'];
                 if (opt.key === q.correct_answer) cls.push('is-correct');
@@ -2941,7 +3080,7 @@
             </div>
 
             ${hasExp ? `
-              <div class="quiz-explanation-card" style="display: block; margin-block-start: var(--space-4);">
+              <div class="quiz-explanation-card" data-hl-qkey="${this.escapeHtml(qKey)}" data-hl-zone="explanation" style="display: block; margin-block-start: var(--space-4);">
                 <div class="explanation-main-header">
                   <div class="explanation-title">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
@@ -3026,7 +3165,7 @@
 
       this.dom.scorecardView.style.display = 'none';
       this.dom.activeView.style.display = 'block';
-      if (this.mode === 'study' && !this.isSequentialOnlyQuiz()) {
+      if (this.isShufflingActive()) {
         this.filteredQuestions = this.prepareQuestionsForSession(this.shuffleArray([...this.allQuestions]));
       } else {
         this.filteredQuestions = this.prepareQuestionsForSession([...this.allQuestions]);

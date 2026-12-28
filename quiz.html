@@ -27,7 +27,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
 
-  <link rel="stylesheet" href="./css/quiz.css?v=20261228b">
+  <link rel="stylesheet" href="./css/quiz.css?v=20261228c">
   <link rel="stylesheet" href="./css/design-system-v2.css?v=20261121">
 </head>
 <body class="portal-page quiz-page">
@@ -236,10 +236,22 @@
               </span>
               <div class="mode-toggle-group">
                 <button type="button" class="btn-mode-toggle is-active-study" id="courseModeStudy" onclick="window.medicalQuiz.setCourseMode('study')">
-                  <span>آموزشی (تصادفی)</span>
+                  <span>آموزشی</span>
                 </button>
                 <button type="button" class="btn-mode-toggle" id="courseModeExam" onclick="window.medicalQuiz.setCourseMode('exam')">
                   <span>شبیه‌ساز آزمون رسمی</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="controls-group">
+              <span class="controls-label"><span>ترتیب سوالات:</span></span>
+              <div class="mode-toggle-group">
+                <button type="button" class="btn-mode-toggle" id="courseOrderSequential" onclick="window.medicalQuiz.setShuffleOrder(false)">
+                  <span>ترتیبی (۱ تا آخر)</span>
+                </button>
+                <button type="button" class="btn-mode-toggle is-active-study" id="courseOrderShuffled" onclick="window.medicalQuiz.setShuffleOrder(true)">
+                  <span>تصادفی</span>
                 </button>
               </div>
             </div>
@@ -321,6 +333,7 @@
           <div class="batch-indicator-badge" id="batchIndicatorBadge" style="display: none;">
             <span id="batchIndicatorText">ترتیب تصادفی سوالات</span>
           </div>
+          <button type="button" class="btn-toggle-shuffle" id="btnToggleShuffleOrder" onclick="window.medicalQuiz.toggleShuffleOrder()" style="display: none;" title="تغییر ترتیب سوالات بین تصادفی و ترتیبی (۱ تا آخر)"><span>ترتیبی (خاموش کردن بُر)</span></button>
           <button type="button" class="btn-shuffle-order" id="btnShuffleOrder" onclick="window.medicalQuiz.shuffleCurrentQuestions()" style="display: none;"><span>بُرزدن ترتیب</span></button>
           <div class="quiz-timer-badge" id="quizTimerWrapper" style="display: none;">
             <span id="quizTimerDisplay">00:00</span>
@@ -420,8 +433,9 @@
 
   <!-- On-Demand Lazy Quiz Scripts (< 350 KB total static payload; 37 banks load ONLY when opened!) -->
   <script src="./js/universal-shell.js?v=20261130e"></script>
-  <script src="./js/data/quiz-registry.js?v=20261228b"></script>
-  <script src="./js/quiz-engine.js?v=20261228b"></script>
+  <script src="./js/data/quiz-registry.js?v=20261228c"></script>
+  <script src="./js/quiz-highlighter.js?v=20261228c"></script>
+  <script src="./js/quiz-engine.js?v=20261228c"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       var dd = document.getElementById('coursesDropdown');

@@ -23,6 +23,7 @@ Suites:
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -126,7 +127,7 @@ def test_suite_2_schema_keys_and_cross_refs() -> None:
             assert o.get("is_correct") is (o["key"] == expected_key), f"Q{idx} opt {o['key']} is_correct mismatch"
 
         de = q.get("detailed_explanation") or {}
-        assert de.get("rationale"), f"Q{idx} empty rationale"
+        assert de.get("rationale") or de.get("reminder"), f"Q{idx} empty rationale and reminder"
         assert "distractors_correction" not in de, f"Q{idx} should omit empty distractors_correction"
         if de.get("mini_lesson"):
             assert de.get("mini_lesson_title", "").startswith("۲."), (
@@ -134,32 +135,48 @@ def test_suite_2_schema_keys_and_cross_refs() -> None:
             )
 
     by_num = {q["number"]: q for q in qs}
-    # Cross-reference expansion checks
+    # Reminder box & referral-removal checks
     for ref_num in (2, 3):
-        rat = by_num[ref_num]["detailed_explanation"]["rationale"]
-        assert "به پاسخ سئوال ۱ مراجعه شود." in rat
-        assert "متن کامل پاسخ مرجع (سوال ۱)" in rat
-        assert "Empathetic" in rat or "همدلی" in rat
-        assert by_num[ref_num]["detailed_explanation"].get("mini_lesson"), f"Q{ref_num} should inherit mini_lesson from Q1"
-        assert by_num[ref_num]["detailed_explanation"].get("mini_lesson_title", "").startswith("۲.")
+        de_ref = by_num[ref_num]["detailed_explanation"]
+        assert "rationale" not in de_ref, f"Q{ref_num} pure referral should move into reminder box"
+        assert de_ref.get("reminder_title") == "یادآوری"
+        rem = de_ref.get("reminder", "")
+        assert "مراجعه شود" not in rem
+        assert "Empathetic" in rem or "همدلی" in rem
+        assert de_ref.get("mini_lesson"), f"Q{ref_num} should inherit mini_lesson from Q1"
+        assert de_ref.get("mini_lesson_title", "").startswith("۲.")
 
     for ref_num in (6, 7, 8, 9):
-        rat = by_num[ref_num]["detailed_explanation"]["rationale"]
-        assert "به پاسخ سئوال ۵ مراجعه شود." in rat
-        assert "متن کامل پاسخ مرجع (سوال ۵)" in rat
-        assert "Transsexual" in rat
+        de_ref = by_num[ref_num]["detailed_explanation"]
+        assert de_ref.get("reminder_title") == "یادآوری"
+        assert "Transsexual" in de_ref.get("reminder", "")
 
     for ref_num in (12, 13):
-        rat = by_num[ref_num]["detailed_explanation"]["rationale"]
-        assert "به پاسخ سئوال ۱۱ مراجعه شود." in rat
-        assert "متن کامل پاسخ مرجع (سوال ۱۱)" in rat
-        assert "قانون GTPAL" in rat
+        de_ref = by_num[ref_num]["detailed_explanation"]
+        assert de_ref.get("reminder_title") == "یادآوری"
+        assert "قانون GTPAL" in de_ref.get("reminder", "")
 
     for ref_num in (16, 17):
-        rat = by_num[ref_num]["detailed_explanation"]["rationale"]
-        assert "به پاسخ سئوال ۱۵ مراجعه شود." in rat
-        assert "متن کامل پاسخ مرجع (سوال ۱۵)" in rat
-        assert "اسپکولوم Pederson" in rat
+        de_ref = by_num[ref_num]["detailed_explanation"]
+        assert de_ref.get("reminder_title") == "یادآوری"
+        assert "اسپکولوم Pederson" in de_ref.get("reminder", "")
+
+    # Verify zero remaining referrals across ALL 490 questions in ch01..ch12
+    for jf in sorted(DATA_QUIZZES_DIR.glob("obgyn_ch*_quiz.json")):
+        all_cqs = json.loads(jf.read_text(encoding="utf-8-sig"))
+        for cq in all_cqs:
+            cde = cq.get("detailed_explanation") or {}
+            for fld in ("rationale", "reminder", "mini_lesson"):
+                txt = cde.get(fld) or ""
+                assert not re.search(r"(?:مراجعه\s*(?:شود|کنید|نمایید)|به\s+پاسخ\s+س[وئؤ]و?ال)", txt), (
+                    f"{jf.name} Q{cq['number']} {fld} still contains a referral!"
+                )
+
+    ch12_qs = json.loads((DATA_QUIZZES_DIR / "obgyn_ch12_quiz.json").read_text(encoding="utf-8-sig"))
+    ch12_q16 = next(q for q in ch12_qs if q["number"] == 16)
+    assert ch12_q16["detailed_explanation"].get("rationale") and ch12_q16["detailed_explanation"].get("reminder")
+    ch09_q59 = next(q for q in json.loads((DATA_QUIZZES_DIR / "obgyn_ch09_quiz.json").read_text(encoding="utf-8-sig")) if q["number"] == 59)
+    assert ch09_q59["detailed_explanation"].get("rationale") and ch09_q59["detailed_explanation"].get("reminder")
 
     # Markdown table intact on Q10
     q10_mini = by_num[10]["detailed_explanation"]["mini_lesson"]
@@ -269,7 +286,9 @@ def test_suite_3_importer_unit_tests() -> None:
         )
         assert len(res_dry["questions"]) == 2
         assert res_dry["questions"][0]["correct_answer"] == "A"
-        assert "پاسخ مرجع اول" in res_dry["questions"][1]["detailed_explanation"]["rationale"]
+        assert res_dry["questions"][1]["detailed_explanation"].get("reminder_title") == "یادآوری"
+        assert "پاسخ مرجع اول" in res_dry["questions"][1]["detailed_explanation"]["reminder"]
+        assert "به پاسخ سئوال" not in res_dry["questions"][1]["detailed_explanation"]["reminder"]
         assert not (out_dir / "obgyn_ch99_quiz.json").exists(), "--dry-run must not write JSON"
         assert not manifest_path.exists(), "--dry-run must not write manifest"
 
@@ -323,7 +342,10 @@ function makeEl(id) {
     },
     addEventListener() {},
     setAttribute() {},
+    removeAttribute() {},
     getAttribute() { return ''; },
+    matches() { return false; },
+    dataset: {},
     querySelector() { return null; },
     querySelectorAll() { return []; },
     closest() { return null; },
@@ -391,12 +413,13 @@ const ctx = vm.createContext({
 });
 
 vm.runInContext(fs.readFileSync('js/data/quiz-registry.js', 'utf8'), ctx);
+vm.runInContext(fs.readFileSync('js/quiz-highlighter.js', 'utf8'), ctx);
 vm.runInContext(fs.readFileSync('js/quiz-engine.js', 'utf8'), ctx);
 
 (async () => {
   const reg = ctx.window.QuizRegistry;
   const engine = ctx.window.medicalQuiz;
-  engine.cacheDom();
+  engine.init();
 
   const allQuizzes = reg.getAllQuizzes();
   const ids = allQuizzes.map(q => q.id);
@@ -461,6 +484,37 @@ vm.runInContext(fs.readFileSync('js/quiz-engine.js', 'utf8'), ctx);
   const q52ExpHtml = engine.generateExplanationCardsHtml(obgynCh09Qs[51]);
   if (!q52ExpHtml.includes('exp-media-gallery') || !q52ExpHtml.includes('ch09_q52_early_decel.png')) {
     throw new Error('generateExplanationCardsHtml() failed to render explanation_images on OB/GYN ch09 Q52');
+  }
+
+  // Verify Q2 renders dedicated یادآوری card with ZERO referral text & ZERO exp-card-distractors
+  const q2Html = engine.generateExplanationCardsHtml(obgynQs[1]);
+  if (!q2Html.includes('exp-card-reminder') || !q2Html.includes('یادآوری') || !q2Html.includes('Empathy') || q2Html.includes('مراجعه شود') || q2Html.includes('exp-card-distractors')) {
+    throw new Error('OB/GYN Q2 should render dedicated یادآوری box without referral text');
+  }
+
+  // Verify Shuffle ON/OFF toggle preserves answers and switches between 1..19 sequential and shuffled
+  await engine.startQuiz('obgyn-ch01', 'study', true);
+  engine.setShuffleOrder(false);
+  if (localStorage.getItem('med_quiz_shuffle_order') !== 'false') {
+    throw new Error('setShuffleOrder(false) did not persist med_quiz_shuffle_order');
+  }
+  const seqNums = engine.filteredQuestions.map(q => q.number);
+  if (JSON.stringify(seqNums) !== JSON.stringify(Array.from({ length: 19 }, (_, i) => i + 1))) {
+    throw new Error(`Expected sequential 1..19 order, got ${JSON.stringify(seqNums)}`);
+  }
+  engine.answers[engine.getQuestionKey(engine.filteredQuestions[0])] = 'B';
+  engine.toggleShuffleOrder();
+  if (localStorage.getItem('med_quiz_shuffle_order') !== 'true' || engine.answers['obgyn1_ch01_q01'] !== 'B') {
+    throw new Error('toggleShuffleOrder() failed to re-enable shuffle while preserving answers');
+  }
+
+  // Verify QuizHighlighter isolation (never mutates medicalism_highlights_v1)
+  const qhl = ctx.window.QuizHighlighter;
+  if (!qhl || qhl.STORAGE_KEY !== 'medicalism_quiz_highlights_v1') {
+    throw new Error('QuizHighlighter missing or using wrong storage key');
+  }
+  if (localStorage.getItem('medicalism_highlights_v1') !== null) {
+    throw new Error('QuizHighlighter touched course key medicalism_highlights_v1');
   }
 
   console.log(JSON.stringify({

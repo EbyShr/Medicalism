@@ -18,9 +18,9 @@
     { id: 'blue', emoji: '🔵', label: 'آبی' }
   ];
 
-  var READING_SELECTOR = '#chapterContentArea, #main-content, .chapter-content';
-  var BLOCK_SELECTOR = 'p, li, td, th, dd, dt, blockquote, .v2-callout-body, .v2-callout-text, .v2-osce-scenario, .v2-tl-summary, .v2-stat-note, .callout-content, .card-content, h2, h3, h4';
-  var SKIP_SELECTOR = 'a, button, input, select, textarea, label, summary, .v2-tl-node, .v2-score-cell-btn, .v2-order-item, .v2-nav-card, .btn-bookmark, .btn-toggle-chapter-completed, #v2CompleteChapterBtn, #highlightPopover, #v2BrushPalette, #v2BrushMarkBar, .v2-quick-dock, .v2-settings-dialog, .v2-btn-outline';
+  var READING_SELECTOR = '#chapterContentArea, #main-content, .chapter-content, #quizQuestionCard, #fullReviewList';
+  var BLOCK_SELECTOR = 'p, li, td, th, dd, dt, blockquote, .v2-callout-body, .v2-callout-text, .v2-osce-scenario, .v2-tl-summary, .v2-stat-note, .callout-content, .card-content, h2, h3, h4, .quiz-stem, .quiz-option-text, .exp-para, .exp-blockquote, .distractor-subcard-body';
+  var SKIP_SELECTOR = 'a, button, input, select, textarea, label, summary, .v2-tl-node, .v2-score-cell-btn, .v2-order-item, .v2-nav-card, .btn-bookmark, .btn-toggle-chapter-completed, #v2CompleteChapterBtn, #highlightPopover, #v2BrushPalette, #v2BrushMarkBar, .v2-quick-dock, .v2-settings-dialog, .v2-btn-outline, .btn-option-strikethrough, .quiz-option-key';
 
   var isActive = false;
   var listenersBound = false;
@@ -46,7 +46,11 @@
   }
 
   function getReadingContainer() {
-    return document.querySelector(READING_SELECTOR);
+    var list = document.querySelectorAll(READING_SELECTOR);
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].offsetParent !== null) return list[i];
+    }
+    return list[0] || null;
   }
 
   function getAdapter() {
@@ -55,6 +59,9 @@
     }
     if (window.StudyFeatures && typeof window.StudyFeatures.createHighlightFromRange === 'function') {
       return window.StudyFeatures;
+    }
+    if (window.QuizHighlighter && typeof window.QuizHighlighter.createHighlightFromRange === 'function') {
+      return window.QuizHighlighter;
     }
     return null;
   }

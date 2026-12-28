@@ -46,7 +46,21 @@ CORRECT_OPTION_EXPLANATION = "گزینه صحیح؛ مطابق تحلیل کام
 SUPPORTED_RAW_EXTS = {".json", ".txt", ".md"}
 DIGIT_TRANS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 
-CROSS_REF_RE = re.compile(r"^به\s+(?:جدول\s+ارائه\s+شده\s+در\s+)?پاسخ\s+(?:به\s+)?س[وئؤ]و?ال\s+([۰-۹٠-٩\d]+)\s+مراجعه\s+شود\.?\s*$")
+CROSS_REF_RE = re.compile(
+    r"^به\s+(?:جدول\s+ارائه\s+شده\s+در\s+)?پاسخ\s+(?:به\s+)?س[وئؤ]و?ال(?:ات)?\s+([۰-۹٠-٩\d]+)(?:\s+و\s+([۰-۹٠-٩\d]+))?\s+مراجعه\s+شود\.?\s*$"
+)
+PRE_PASTED_REF_RE = re.compile(
+    r"^به\s+(?:جدول\s+ارائه\s+شده\s+در\s+)?پاسخ\s+(?:به\s+)?س[وئؤ]و?ال(?:ات)?\s+([۰-۹٠-٩\d]+)(?:\s+و\s+([۰-۹٠-٩\d]+))?\s+مراجعه\s+شود\.?\s*\n+([\s\S]+)$"
+)
+TRAILING_ALSO_REF_RE = re.compile(
+    r"(?:[؛،.]?\s*)?همچنین\s+به\s+(?:جدول\s+ارائه\s+شده\s+در\s+)?پاسخ\s+(?:به\s+)?س[وئؤ]و?ال(?:ات)?\s+([۰-۹٠-٩\d]+)(?:\s+و\s+([۰-۹٠-٩\d]+))?\s+مراجعه\s+شود\.?\s*$"
+)
+INLINE_TABLE_ALGO_REF_RE = re.compile(
+    r"((?:بر\s*اساس|با\s+توجه\s+به)\s+)?(جدول|الگوریتم)\s+ارائه\s+شده\s+در\s+پاسخ\s+(?:به\s+)?س[وئؤ]و?ال\s+([۰-۹٠-٩\d]+)"
+)
+NEXT_PAGE_TABLE_REF_RE = re.compile(
+    r"(?:با\s+توجه\s+به\s+)?جدول\s+(?:ارائه\s+شده\s+در\s+)?صفحه\s+بعد"
+)
 
 
 def natural_sort_key(text: str) -> List[Any]:
@@ -378,6 +392,101 @@ def build_reference_lookup(raw_questions: List[Dict[str, Any]]) -> Dict[int, Dic
     return lookup
 
 
+def _strip_boilerplate_ref_artifacts(text: str) -> str:
+    """Remove leftover page/question-number boilerplate while preserving clinical prose verbatim."""
+    if not text:
+        return ""
+    s = text.strip()
+    # Remove standalone "به جدول ... مراجعه شود." lines since the table is already shown below/in reminder
+    s = re.sub(
+        r"(?m)^به\s+جدول\s+[^\n]*?(?:در\s+(?:صفحه\s+بعد|بالای\s+صفحه)\s+)?مراجعه\s+شود\.?\s*$",
+        "",
+        s,
+    )
+    # Remove standalone or inline-leading pre-pasted reference header ("**متن پاسخ مرجع (سئوال ۱۵):** ...")
+    s = re.sub(
+        r"(?m)^(?:>\s*)?\*\*[^*\n]*?متن\s+(?:کامل\s+)?(?:پاسخ\s+)?مرجع[^*\n]*?\*\*:?\s*",
+        "",
+        s,
+    )
+    # Remove parenthetical "(متن پاسخ مرجع سئوال ۱)" or "(مربوط به پاسخ سئوال ۱۰)" from headings/captions
+    s = re.sub(
+        r"\s*\(\s*(?:متن\s+(?:کامل\s+)?(?:پاسخ\s+)?مرجع|مربوط\s+به\s+(?:پاسخ\s+)?س[وئؤ]و?ال(?:ات)?)\s*[^)]*\)",
+        "",
+        s,
+    )
+    # Clean "واکسیناسیون زنان در صفحه بعد" / "در صفحه بعد" / "در بالای صفحه" self-page wording
+    s = re.sub(r"ارائه\s+شده\s+واکسیناسیون\s+زنان\s+در\s+صفحه\s+بعد", "زیر", s)
+    s = re.sub(r"در\s+(?:صفحه\s+بعد|بالای\s+صفحه)", "زیر", s)
+    s = re.sub(r"\n{3,}", "\n\n", s)
+    return s.strip()
+
+
+def _resolve_target_entry(
+    target_nums: List[int],
+    q_num: int,
+    ref_lookup: Dict[int, Dict[str, Any]],
+    prefer_table_or_algo: bool = False,
+) -> Tuple[str, str, str, List[Dict[str, str]]]:
+    """Follow cross-reference chain(s) safely with a cycle guard."""
+    parts: List[str] = []
+    resolved_mini = ""
+    resolved_mini_title = ""
+    resolved_imgs: List[Dict[str, str]] = []
+
+    for start_num in target_nums:
+        visited = {q_num}
+        cur = start_num
+        while cur in ref_lookup and cur not in visited:
+            visited.add(cur)
+            target = ref_lookup[cur]
+            t_rat = target.get("rationale", "").strip()
+            t_mini = target.get("mini_lesson", "").strip()
+            if not resolved_mini and t_mini:
+                resolved_mini = t_mini
+                resolved_mini_title = target.get("mini_lesson_title", "")
+            if not resolved_imgs and target.get("explanation_images"):
+                resolved_imgs = list(target["explanation_images"])
+
+            m_pure = CROSS_REF_RE.match(t_rat)
+            if m_pure:
+                cur = int(m_pure.group(1).translate(DIGIT_TRANS))
+                continue
+
+            m_prepasted = PRE_PASTED_REF_RE.match(t_rat)
+            body = m_prepasted.group(3).strip() if m_prepasted else t_rat
+            # Check if target itself has a trailing "همچنین به پاسخ ... مراجعه شود." chain (e.g., ch06 Q55->Q54->Q49)
+            m_tail = TRAILING_ALSO_REF_RE.search(body)
+            tail_nums: List[int] = []
+            if m_tail:
+                tail_nums.append(int(m_tail.group(1).translate(DIGIT_TRANS)))
+                if m_tail.group(2):
+                    tail_nums.append(int(m_tail.group(2).translate(DIGIT_TRANS)))
+                body = body[: m_tail.start()].rstrip(" ؛،.")
+                if body and not body.endswith((".", "!", "؟", ":")):
+                    body += "."
+            if prefer_table_or_algo and "|" not in body and t_mini and ("|" in t_mini or "الگوریتم" in t_mini):
+                chosen = _strip_boilerplate_ref_artifacts(t_mini)
+            else:
+                chosen = _strip_boilerplate_ref_artifacts(body)
+            if chosen and chosen not in parts:
+                parts.append(chosen)
+            if tail_nums:
+                sub_txt, s_mini, s_mini_title, s_imgs = _resolve_target_entry(
+                    tail_nums, cur, ref_lookup, prefer_table_or_algo=("جدول" in m_tail.group(0))
+                )
+                if not resolved_mini and s_mini:
+                    resolved_mini = s_mini
+                    resolved_mini_title = s_mini_title
+                if not resolved_imgs and s_imgs:
+                    resolved_imgs = list(s_imgs)
+                if sub_txt and sub_txt not in parts:
+                    parts.append(sub_txt)
+            break
+
+    return "\n\n".join(parts).strip(), resolved_mini, resolved_mini_title, resolved_imgs
+
+
 def resolve_cross_reference(
     q_num: int,
     rationale: str,
@@ -385,53 +494,126 @@ def resolve_cross_reference(
     mini_lesson_title: str,
     ref_lookup: Dict[int, Dict[str, Any]],
     explanation_images: Optional[List[Dict[str, str]]] = None,
-) -> Tuple[str, str, str, List[Dict[str, str]]]:
+) -> Tuple[str, str, str, str, List[Dict[str, str]]]:
     """
-    If rationale is purely a cross-reference ('به پاسخ سئوال X مراجعه شود.'),
-    preserve the original verbatim line and append the resolved target rationale
-    (plus inherit mini_lesson and explanation_images if the referring question has none).
-    Follows chains safely with a cycle guard.
+    Eliminate inter-question referrals ('به پاسخ سئوال X مراجعه شود.', 'همچنین به پاسخ ...',
+    inline table/algorithm refs) and return (clean_rationale, reminder, mini_lesson,
+    mini_lesson_title, explanation_images) with inherited assets preserved.
     """
     own_imgs = list(explanation_images or [])
-    m = CROSS_REF_RE.match(rationale.strip())
-    if not m:
-        return rationale, mini_lesson, mini_lesson_title, own_imgs
+    raw_rat = rationale.strip()
+    clean_mini = _strip_boilerplate_ref_artifacts(mini_lesson)
+    cur_mini_title = mini_lesson_title
+    reminder_parts: List[str] = []
 
-    visited = {q_num}
-    cur_ref_num = int(m.group(1).translate(DIGIT_TRANS))
-    resolved_rationale = ""
-    resolved_mini = ""
-    resolved_mini_title = ""
-    resolved_imgs: List[Dict[str, str]] = []
+    def _absorb_meta(r_mini: str, r_mini_title: str, r_imgs: List[Dict[str, str]]) -> None:
+        nonlocal clean_mini, cur_mini_title, own_imgs
+        if not clean_mini and r_mini:
+            clean_mini = _strip_boilerplate_ref_artifacts(r_mini)
+            if not cur_mini_title and r_mini_title:
+                cur_mini_title = r_mini_title
+        if not own_imgs and r_imgs:
+            own_imgs = list(r_imgs)
 
-    while cur_ref_num in ref_lookup and cur_ref_num not in visited:
-        visited.add(cur_ref_num)
-        target = ref_lookup[cur_ref_num]
-        t_rat = target.get("rationale", "").strip()
-        if not resolved_mini and target.get("mini_lesson"):
-            resolved_mini = target["mini_lesson"]
-            resolved_mini_title = target.get("mini_lesson_title", "")
-        if not resolved_imgs and target.get("explanation_images"):
-            resolved_imgs = list(target["explanation_images"])
-        next_m = CROSS_REF_RE.match(t_rat)
-        if next_m:
-            cur_ref_num = int(next_m.group(1).translate(DIGIT_TRANS))
-            continue
-        resolved_rationale = t_rat
-        break
+    # Pattern 1: Pure referral ("به پاسخ سئوال X [و Y] مراجعه شود.")
+    m_pure = CROSS_REF_RE.match(raw_rat)
+    if m_pure:
+        nums = [int(m_pure.group(1).translate(DIGIT_TRANS))]
+        if m_pure.group(2):
+            nums.append(int(m_pure.group(2).translate(DIGIT_TRANS)))
+        rem_txt, r_mini, r_mini_title, r_imgs = _resolve_target_entry(nums, q_num, ref_lookup)
+        _absorb_meta(r_mini, r_mini_title, r_imgs)
+        if not rem_txt:
+            return raw_rat, "", clean_mini, cur_mini_title, own_imgs
+        return "", rem_txt, clean_mini, cur_mini_title, own_imgs
 
-    if not resolved_rationale:
-        return rationale, mini_lesson, mini_lesson_title, own_imgs
+    # Pattern 2: Pre-pasted referral block ("به پاسخ سئوال X مراجعه شود.\n\n...")
+    m_pre = PRE_PASTED_REF_RE.match(raw_rat)
+    if m_pre:
+        nums = [int(m_pre.group(1).translate(DIGIT_TRANS))]
+        if m_pre.group(2):
+            nums.append(int(m_pre.group(2).translate(DIGIT_TRANS)))
+        _, r_mini, r_mini_title, r_imgs = _resolve_target_entry(nums, q_num, ref_lookup)
+        _absorb_meta(r_mini, r_mini_title, r_imgs)
+        rem_txt = _strip_boilerplate_ref_artifacts(m_pre.group(3))
+        return "", rem_txt, clean_mini, cur_mini_title, own_imgs
 
-    expanded = (
-        f"{rationale.strip()}\n\n"
-        f"> **📌 متن کامل پاسخ مرجع (سوال {_to_persian_digits(cur_ref_num)}):**\n\n"
-        f"{resolved_rationale}"
+    working_rat = raw_rat
+
+    # Pattern 3a: Own direct paragraph ending with "همچنین به پاسخ ... مراجعه شود." + pre-pasted reference block below
+    m_trail_pre = re.search(
+        r"(?:[؛،.]?\s*)?همچنین\s+به\s+(?:جدول\s+ارائه\s+شده\s+در\s+)?پاسخ\s+(?:به\s+)?س[وئؤ]و?ال(?:ات)?\s+([۰-۹٠-٩\d]+)(?:\s+و\s+([۰-۹٠-٩\d]+))?\s+مراجعه\s+شود\.?\s*\n+([\s\S]+)$",
+        working_rat,
     )
-    final_mini = mini_lesson or resolved_mini
-    final_mini_title = mini_lesson_title or resolved_mini_title
-    final_imgs = own_imgs or resolved_imgs
-    return expanded, final_mini, final_mini_title, final_imgs
+    if m_trail_pre:
+        nums = [int(m_trail_pre.group(1).translate(DIGIT_TRANS))]
+        if m_trail_pre.group(2):
+            nums.append(int(m_trail_pre.group(2).translate(DIGIT_TRANS)))
+        _, r_mini, r_mini_title, r_imgs = _resolve_target_entry(nums, q_num, ref_lookup)
+        _absorb_meta(r_mini, r_mini_title, r_imgs)
+        working_rat = working_rat[: m_trail_pre.start()].rstrip(" ؛،.")
+        if working_rat and not working_rat.endswith((".", "!", "؟", ":")):
+            working_rat += "."
+        rem_txt = _strip_boilerplate_ref_artifacts(m_trail_pre.group(3))
+        if rem_txt:
+            reminder_parts.append(rem_txt)
+
+    # Pattern 3b: Own direct rationale + trailing "همچنین به پاسخ ... سئوال X مراجعه شود."
+    m_trail = TRAILING_ALSO_REF_RE.search(working_rat)
+    if m_trail:
+        nums = [int(m_trail.group(1).translate(DIGIT_TRANS))]
+        if m_trail.group(2):
+            nums.append(int(m_trail.group(2).translate(DIGIT_TRANS)))
+        working_rat = working_rat[: m_trail.start()].rstrip(" ؛،.")
+        if working_rat and not working_rat.endswith((".", "!", "؟", ":")):
+            working_rat += "."
+        rem_txt, r_mini, r_mini_title, r_imgs = _resolve_target_entry(
+            nums, q_num, ref_lookup, prefer_table_or_algo=("جدول" in m_trail.group(0))
+        )
+        _absorb_meta(r_mini, r_mini_title, r_imgs)
+        if rem_txt:
+            reminder_parts.append(rem_txt)
+
+    # Pattern 4a: Inline "براساس/با توجه به جدول/الگوریتم ارائه شده در پاسخ به سؤال X"
+    ref_table_nums: List[int] = []
+
+    def _replace_inline_table_ref(m: re.Match) -> str:
+        prefix = (m.group(1) or "").strip()
+        noun = m.group(2)
+        tnum = int(m.group(3).translate(DIGIT_TRANS))
+        if tnum not in ref_table_nums:
+            ref_table_nums.append(tnum)
+        return f"{prefix + ' ' if prefix else ''}{noun} یادآوری زیر"
+
+    working_rat = INLINE_TABLE_ALGO_REF_RE.sub(_replace_inline_table_ref, working_rat)
+    if ref_table_nums:
+        rem_txt, r_mini, r_mini_title, r_imgs = _resolve_target_entry(
+            ref_table_nums, q_num, ref_lookup, prefer_table_or_algo=True
+        )
+        _absorb_meta(r_mini, r_mini_title, r_imgs)
+        if rem_txt and rem_txt not in reminder_parts:
+            reminder_parts.append(rem_txt)
+
+    # Pattern 4b: "با توجه به جدول صفحه بعد" (e.g. Ch6 Q19 -> Q17 table) where table isn't in own rationale/mini
+    if NEXT_PAGE_TABLE_REF_RE.search(working_rat) and "|" not in working_rat and "|" not in clean_mini:
+        working_rat = NEXT_PAGE_TABLE_REF_RE.sub("با توجه به جدول یادآوری زیر", working_rat)
+        # Look back up to 5 questions for the chapter's nearest table in rationale or mini_lesson
+        for prev_num in range(q_num - 1, max(0, q_num - 6), -1):
+            t_entry = ref_lookup.get(prev_num)
+            if not t_entry:
+                continue
+            cand_tbl = t_entry.get("mini_lesson") if "|" in (t_entry.get("mini_lesson") or "") else (
+                t_entry.get("rationale") if "|" in (t_entry.get("rationale") or "") else ""
+            )
+            if cand_tbl:
+                cleaned_tbl = _strip_boilerplate_ref_artifacts(cand_tbl)
+                if cleaned_tbl and cleaned_tbl not in reminder_parts:
+                    reminder_parts.append(cleaned_tbl)
+                break
+
+    working_rat = _strip_boilerplate_ref_artifacts(working_rat)
+    final_reminder = "\n\n".join(p for p in reminder_parts if p).strip()
+    return working_rat, final_reminder, clean_mini, cur_mini_title, own_imgs
 
 
 def normalize_mini_lesson_title(title: str, has_distractors: bool) -> str:
@@ -520,13 +702,16 @@ def normalize_questions(
         raw_exp_imgs = _normalize_image_list(
             raw_exp.get("explanation_images"), f"تصویر پاسخنامه سوال {q_num_for_ref}"
         )
-        rationale, mini_lesson, mini_lesson_title, final_exp_imgs = resolve_cross_reference(
+        rationale, reminder, mini_lesson, mini_lesson_title, final_exp_imgs = resolve_cross_reference(
             q_num_for_ref, raw_rationale, raw_mini, raw_mini_title, ref_lookup, raw_exp_imgs
         )
 
         if apply_fix:
-            rationale = clean_rich_markdown_text(rationale)
-        if not rationale:
+            if rationale:
+                rationale = clean_rich_markdown_text(rationale)
+            if reminder:
+                reminder = clean_rich_markdown_text(reminder)
+        if not rationale and not reminder:
             hard_errors.append(f"Q{idx} ({qid}): missing detailed_explanation.rationale")
 
         if apply_fix and mini_lesson:
@@ -576,6 +761,7 @@ def normalize_questions(
         final_correct = orig_correct
         final_options: List[Dict[str, Any]] = []
         final_rationale = rationale
+        final_reminder = reminder
         final_mini_lesson = mini_lesson
 
         if balance_shuffle:
@@ -604,7 +790,10 @@ def normalize_questions(
                 elif not matched["is_correct"] and matched["explanation"]:
                     opt_dict["explanation"] = remap_option_letters(matched["explanation"], orig_to_new)
                 final_options.append(opt_dict)
-            final_rationale = remap_option_letters(rationale, orig_to_new)
+            if final_rationale:
+                final_rationale = remap_option_letters(final_rationale, orig_to_new)
+            if final_reminder:
+                final_reminder = remap_option_letters(final_reminder, orig_to_new)
             if final_mini_lesson:
                 final_mini_lesson = remap_option_letters(final_mini_lesson, orig_to_new)
         else:
@@ -620,11 +809,15 @@ def normalize_questions(
                     opt_dict["explanation"] = o["explanation"]
                 final_options.append(opt_dict)
 
-        rationale_title = str(raw_exp.get("rationale_title") or "۱. تحلیل پاسخ صحیح و منطق بالینی").strip()
-        detailed_explanation: Dict[str, Any] = {
-            "rationale_title": rationale_title,
-            "rationale": final_rationale,
-        }
+        detailed_explanation: Dict[str, Any] = {}
+        if final_rationale:
+            detailed_explanation["rationale_title"] = str(
+                raw_exp.get("rationale_title") or "۱. تحلیل پاسخ صحیح و منطق بالینی"
+            ).strip()
+            detailed_explanation["rationale"] = final_rationale
+        if final_reminder:
+            detailed_explanation["reminder_title"] = "یادآوری"
+            detailed_explanation["reminder"] = final_reminder
 
         if distractors_markdown:
             detailed_explanation["distractors_title"] = str(
