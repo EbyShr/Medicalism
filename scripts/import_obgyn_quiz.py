@@ -329,9 +329,33 @@ def _to_persian_digits(num: int) -> str:
     return str(num).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
 
 
-def build_reference_lookup(raw_questions: List[Dict[str, Any]]) -> Dict[int, Dict[str, str]]:
-    """Map 1-based question number -> raw rationale/mini_lesson for cross-reference resolution."""
-    lookup: Dict[int, Dict[str, str]] = {}
+def _normalize_image_list(raw_imgs: Any, default_alt_prefix: str) -> List[Dict[str, str]]:
+    """Normalize a dict or list of {src, alt, caption} image descriptors."""
+    if not raw_imgs:
+        return []
+    items = [raw_imgs] if isinstance(raw_imgs, dict) else (raw_imgs if isinstance(raw_imgs, list) else [])
+    result: List[Dict[str, str]] = []
+    for pos, item in enumerate(items, 1):
+        if not isinstance(item, dict):
+            continue
+        src = str(item.get("src") or "").strip()
+        if not src:
+            continue
+        default_alt = default_alt_prefix if len(items) == 1 else f"{default_alt_prefix} ({pos})"
+        img_obj: Dict[str, str] = {
+            "src": src,
+            "alt": str(item.get("alt") or default_alt).strip(),
+        }
+        caption = str(item.get("caption") or "").strip()
+        if caption:
+            img_obj["caption"] = caption
+        result.append(img_obj)
+    return result
+
+
+def build_reference_lookup(raw_questions: List[Dict[str, Any]]) -> Dict[int, Dict[str, Any]]:
+    """Map 1-based question number -> raw rationale/mini_lesson/explanation_images for cross-reference resolution."""
+    lookup: Dict[int, Dict[str, Any]] = {}
     for idx, raw_q in enumerate(raw_questions, 1):
         raw_num = raw_q.get("number")
         try:
@@ -344,10 +368,12 @@ def build_reference_lookup(raw_questions: List[Dict[str, Any]]) -> Dict[int, Dic
         rationale = str(exp.get("rationale") or "").strip()
         mini_lesson = str(exp.get("mini_lesson") or "").strip()
         mini_lesson_title = str(exp.get("mini_lesson_title") or "").strip()
+        exp_images = _normalize_image_list(exp.get("explanation_images"), f"تصویر پاسخنامه سوال {q_num}")
         lookup[q_num] = {
             "rationale": rationale,
             "mini_lesson": mini_lesson,
             "mini_lesson_title": mini_lesson_title,
+            "explanation_images": exp_images,
         }
     return lookup
 
@@ -357,23 +383,26 @@ def resolve_cross_reference(
     rationale: str,
     mini_lesson: str,
     mini_lesson_title: str,
-    ref_lookup: Dict[int, Dict[str, str]],
-) -> Tuple[str, str, str]:
+    ref_lookup: Dict[int, Dict[str, Any]],
+    explanation_images: Optional[List[Dict[str, str]]] = None,
+) -> Tuple[str, str, str, List[Dict[str, str]]]:
     """
     If rationale is purely a cross-reference ('به پاسخ سئوال X مراجعه شود.'),
     preserve the original verbatim line and append the resolved target rationale
-    (plus inherit mini_lesson if the referring question has none).
+    (plus inherit mini_lesson and explanation_images if the referring question has none).
     Follows chains safely with a cycle guard.
     """
+    own_imgs = list(explanation_images or [])
     m = CROSS_REF_RE.match(rationale.strip())
     if not m:
-        return rationale, mini_lesson, mini_lesson_title
+        return rationale, mini_lesson, mini_lesson_title, own_imgs
 
     visited = {q_num}
     cur_ref_num = int(m.group(1).translate(DIGIT_TRANS))
     resolved_rationale = ""
     resolved_mini = ""
     resolved_mini_title = ""
+    resolved_imgs: List[Dict[str, str]] = []
 
     while cur_ref_num in ref_lookup and cur_ref_num not in visited:
         visited.add(cur_ref_num)
@@ -382,6 +411,8 @@ def resolve_cross_reference(
         if not resolved_mini and target.get("mini_lesson"):
             resolved_mini = target["mini_lesson"]
             resolved_mini_title = target.get("mini_lesson_title", "")
+        if not resolved_imgs and target.get("explanation_images"):
+            resolved_imgs = list(target["explanation_images"])
         next_m = CROSS_REF_RE.match(t_rat)
         if next_m:
             cur_ref_num = int(next_m.group(1).translate(DIGIT_TRANS))
@@ -390,7 +421,7 @@ def resolve_cross_reference(
         break
 
     if not resolved_rationale:
-        return rationale, mini_lesson, mini_lesson_title
+        return rationale, mini_lesson, mini_lesson_title, own_imgs
 
     expanded = (
         f"{rationale.strip()}\n\n"
@@ -399,7 +430,8 @@ def resolve_cross_reference(
     )
     final_mini = mini_lesson or resolved_mini
     final_mini_title = mini_lesson_title or resolved_mini_title
-    return expanded, final_mini, final_mini_title
+    final_imgs = own_imgs or resolved_imgs
+    return expanded, final_mini, final_mini_title, final_imgs
 
 
 def normalize_mini_lesson_title(title: str, has_distractors: bool) -> str:
@@ -485,8 +517,11 @@ def normalize_questions(
         except ValueError:
             q_num_for_ref = idx
 
-        rationale, mini_lesson, mini_lesson_title = resolve_cross_reference(
-            q_num_for_ref, raw_rationale, raw_mini, raw_mini_title, ref_lookup
+        raw_exp_imgs = _normalize_image_list(
+            raw_exp.get("explanation_images"), f"تصویر پاسخنامه سوال {q_num_for_ref}"
+        )
+        rationale, mini_lesson, mini_lesson_title, final_exp_imgs = resolve_cross_reference(
+            q_num_for_ref, raw_rationale, raw_mini, raw_mini_title, ref_lookup, raw_exp_imgs
         )
 
         if apply_fix:
@@ -617,6 +652,8 @@ def normalize_questions(
                 mini_lesson_title, has_distractors
             )
             detailed_explanation["mini_lesson"] = final_mini_lesson
+        if final_exp_imgs:
+            detailed_explanation["explanation_images"] = final_exp_imgs
 
         q_obj: Dict[str, Any] = {
             "id": qid,

@@ -1555,20 +1555,39 @@
     /* ==========================================================================
        VIEW 2: QUESTION RENDERING & INTERACTIONS
        ========================================================================== */
-    renderStemImageHtml(q) {
-      if (!q || !q.stem_image || !q.stem_image.src) return '';
-      const src = String(q.stem_image.src || '').trim();
+    renderFigureHtml(imgObj, fallbackAlt, extraClass = '') {
+      if (!imgObj || !imgObj.src) return '';
+      const src = String(imgObj.src || '').trim();
       if (!src) return '';
-      const alt = String(q.stem_image.alt || `تصویر سوال ${q.number || ''}`).trim();
-      const caption = String(q.stem_image.caption || '').trim();
+      const alt = String(imgObj.alt || fallbackAlt || 'تصویر آموزشی').trim();
+      const caption = String(imgObj.caption || '').trim();
+      const figCls = extraClass ? `quiz-stem-figure ${extraClass}` : 'quiz-stem-figure';
       return `
-        <figure class="quiz-stem-figure">
+        <figure class="${figCls}">
           <div class="quiz-stem-img-frame">
             <img src="${this.escapeHtml(src)}" alt="${this.escapeHtml(alt)}" loading="lazy" decoding="async" class="quiz-stem-img">
           </div>
           ${caption ? `<figcaption class="quiz-stem-caption">${this.escapeHtml(caption)}</figcaption>` : ''}
         </figure>
       `;
+    }
+
+    renderStemImageHtml(q) {
+      if (!q || !q.stem_image) return '';
+      return this.renderFigureHtml(q.stem_image, `تصویر سوال ${q.number || ''}`);
+    }
+
+    renderExplanationImagesHtml(exp, qNum) {
+      if (!exp || !Array.isArray(exp.explanation_images) || exp.explanation_images.length === 0) return '';
+      const figuresHtml = exp.explanation_images
+        .map((img, idx) => this.renderFigureHtml(
+          img,
+          `تصویر پاسخنامه سوال ${qNum || ''} (${idx + 1})`,
+          'exp-explanation-figure'
+        ))
+        .filter(Boolean)
+        .join('');
+      return figuresHtml ? `<div class="exp-media-gallery">${figuresHtml}</div>` : '';
     }
 
     renderCurrentQuestion() {
@@ -2305,6 +2324,7 @@
           </div>
           <div class="exp-card-body exp-body-correct">
             ${this.formatMarkdownText(rationale, mdOpts)}
+            ${this.renderExplanationImagesHtml(exp, question.number)}
           </div>
         </div>
       `;

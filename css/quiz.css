@@ -3885,6 +3885,22 @@
   text-align: center;
 }
 
+.exp-media-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.exp-explanation-figure {
+  margin: 0;
+}
+
+.exp-explanation-figure .quiz-stem-img {
+  max-height: 440px;
+}
+
+
 
 
 

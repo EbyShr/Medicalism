@@ -186,7 +186,27 @@ def test_suite_2_schema_keys_and_cross_refs() -> None:
     ch11_qs = json.loads((DATA_QUIZZES_DIR / "obgyn_ch11_quiz.json").read_text(encoding="utf-8-sig"))
     assert len(ch11_qs) == 31, f"Expected 31 questions in ch11, got {len(ch11_qs)}"
 
-    print("  PASS: 19/19 keys, canonical IDs, cross-reference expansions, Q10 table, Ch3/Ch7 fixes, Ch9 images, and Ch11 verified")
+    # Explanation images & cross-reference inheritance verification across ch04, ch06, ch08, ch09, ch12
+    exp_img_total = 0
+    for slug in ("ch04", "ch06", "ch08", "ch09", "ch12"):
+        c_qs = json.loads((DATA_QUIZZES_DIR / f"obgyn_{slug}_quiz.json").read_text(encoding="utf-8-sig"))
+        for cq in c_qs:
+            imgs = (cq.get("detailed_explanation") or {}).get("explanation_images") or []
+            for img_meta in imgs:
+                rel_src = str(img_meta.get("src") or "").lstrip("./")
+                assert rel_src, f"{slug} Q{cq['number']} missing explanation_images[].src"
+                img_file = BASE_DIR / rel_src
+                assert img_file.exists() and img_file.stat().st_size > 0, f"Missing/empty explanation image: {img_file}"
+                exp_img_total += 1
+    assert exp_img_total >= 24, f"Expected >= 24 explanation image entries after inheritance, got {exp_img_total}"
+
+    ch06_qs = json.loads((DATA_QUIZZES_DIR / "obgyn_ch06_quiz.json").read_text(encoding="utf-8-sig"))
+    ch06_q26 = next(q for q in ch06_qs if q["number"] == 26)
+    assert any("ch06_q25_leopold_maneuvers.png" in x["src"] for x in ch06_q26["detailed_explanation"]["explanation_images"])
+    ch09_q53 = next(q for q in ch09_qs if q["number"] == 53)
+    assert any("ch09_q52_early_decel.png" in x["src"] for x in ch09_q53["detailed_explanation"]["explanation_images"])
+
+    print("  PASS: 19/19 keys, canonical IDs, cross-reference expansions, Q10 table, Ch3/Ch7 fixes, Ch9 images, Ch11, and explanation images verified")
 
 
 def _mk_sample_q(num: int, rationale: str = "تحلیل آزمایشی", correct: str = "B") -> dict:
@@ -435,6 +455,12 @@ vm.runInContext(fs.readFileSync('js/quiz-engine.js', 'utf8'), ctx);
   const q55ImgHtml = engine.renderStemImageHtml(obgynCh09Qs[54]);
   if (!q55ImgHtml.includes('quiz-stem-figure') || !q55ImgHtml.includes('ch09_q55_ctg.png')) {
     throw new Error('renderStemImageHtml() failed on OB/GYN ch09 Q55');
+  }
+
+  // Verify Ch9 Q52 explanation_images renders cleanly inside Card 1
+  const q52ExpHtml = engine.generateExplanationCardsHtml(obgynCh09Qs[51]);
+  if (!q52ExpHtml.includes('exp-media-gallery') || !q52ExpHtml.includes('ch09_q52_early_decel.png')) {
+    throw new Error('generateExplanationCardsHtml() failed to render explanation_images on OB/GYN ch09 Q52');
   }
 
   console.log(JSON.stringify({
