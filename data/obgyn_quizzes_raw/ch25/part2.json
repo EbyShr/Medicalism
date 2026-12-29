@@ -1,0 +1,155 @@
+{
+  "schema_version": "2.0-medicalism-native",
+  "meta": {
+    "book_title": "زنان و مامایی ۱ (QB Series - مؤسسه فرهنگی انتشاراتی دکتر کامران احمدی)",
+    "subject_id": "gynecology-obstetrics",
+    "chapter_id": "neurologic-psychiatric-disorders",
+    "chapter_title": "فصل ۲۵: اختلالات نورولوژیک و روانپزشکی",
+    "part_label": "Part 2 of 2 (Questions 26-28 of 28)",
+    "explanation_mode": "STRICT_VERBATIM",
+    "answer_layout_detected": "inline",
+    "source_pdf_page_count": 11
+  },
+  "pagination": {
+    "batch_index": 2,
+    "batch_size_limit": 25,
+    "start_source_number": 26,
+    "end_source_number": 28,
+    "has_more": false,
+    "next_source_number": null,
+    "next_pdf_page_hint": null,
+    "stop_reason": "end_of_document"
+  },
+  "questions": [
+    {
+      "id": "obgyn_ch25_q26",
+      "globalId": "obgyn_ch25_q26",
+      "number": 26,
+      "chapterId": "neurologic-psychiatric-disorders",
+      "topic": "افسردگی بعد از زایمان",
+      "source": "زنان و مامایی ۱ (QB Series) | فصل ۲۵ | ص ۳۶۱ | امتحان پایان ترم زنان دانشگاه تهران",
+      "question_type": "چندگزینه‌ای",
+      "source_badge": "امتحان پایان ترم زنان دانشگاه تهران",
+      "stem": "خانم 22 ساله با سابقه زایمان IUGR حدود 2 ماه قبل به علت تحریک‌پذیری، اختلال خواب، اضطراب و گریه مکرر که به‌ویژه در عصرها شدت می‌یابد، مراجعه کرده است، تشخیص و درمان شما چیست؟",
+      "options": [
+        {
+          "key": "A",
+          "text": "Postpartum blues و تجویز داروهای ضدافسردگی",
+          "is_correct": false
+        },
+        {
+          "key": "B",
+          "text": "Postpartum depression و تجویز داروهای ضدافسردگی",
+          "is_correct": true
+        },
+        {
+          "key": "C",
+          "text": "Postpartum Anxiety و تجویز داروهای ضدافسردگی",
+          "is_correct": false
+        },
+        {
+          "key": "D",
+          "text": "Postpartum blues و درمان حمایتی روانی",
+          "is_correct": false
+        }
+      ],
+      "correct_answer": "B",
+      "detailed_explanation": {
+        "rationale_title": "۱. تحلیل پاسخ صحیح و منطق بالینی",
+        "rationale": "با توجه به جدول بسیار مهم ارائه شده در پاسخ به سؤال 23، افسردگی پری‌ناتال متوسط (افسردگی بعد از زایمان)، 2 هفته تا 12 ماه بعد از زایمان رخ می‌دهد، در Case مورد نظر سؤال، علائم حدود 2 ماه بعد از زایمان رخ داده‌اند."
+      }
+    },
+    {
+      "id": "obgyn_ch25_q27",
+      "globalId": "obgyn_ch25_q27",
+      "number": 27,
+      "chapterId": "neurologic-psychiatric-disorders",
+      "topic": "علائم سایکوز بعد از زایمان",
+      "source": "زنان و مامایی ۱ (QB Series) | فصل ۲۵ | ص ۳۶۱ | امتحان پایان ترم زنان دانشگاه ایران",
+      "question_type": "چندگزینه‌ای",
+      "source_badge": "امتحان پایان ترم زنان دانشگاه ایران",
+      "stem": "بیماری بعد از زایمان دچار تحریک‌پذیری، فوبیا، خُلق ناپایدار و نقص توجه شده است. کدام علامت احتمال سایکوز بعد از زایمان را مطرح می‌کند؟",
+      "options": [
+        {
+          "key": "A",
+          "text": "تحریک‌پذیری",
+          "is_correct": false
+        },
+        {
+          "key": "B",
+          "text": "خلق ناپایدار",
+          "is_correct": false
+        },
+        {
+          "key": "C",
+          "text": "فوبیا",
+          "is_correct": false
+        },
+        {
+          "key": "D",
+          "text": "نقص توجه",
+          "is_correct": true
+        }
+      ],
+      "correct_answer": "D",
+      "detailed_explanation": {
+        "rationale_title": "۱. تحلیل پاسخ صحیح و منطق بالینی",
+        "rationale": "با توجه به جدول بسیار مهم ارائه شده در پاسخ به سؤال 23، نقص توجه در سایکوز بعد از زایمان دیده می‌شود."
+      }
+    },
+    {
+      "id": "obgyn_ch25_q28",
+      "globalId": "obgyn_ch25_q28",
+      "number": 28,
+      "chapterId": "neurologic-psychiatric-disorders",
+      "topic": "تشخیص و درمان سایکوز بعد از زایمان",
+      "source": "زنان و مامایی ۱ (QB Series) | فصل ۲۵ | ص ۳۶۱-۳۶۲ | امتحان پایان ترم زنان دانشگاه تهران",
+      "question_type": "چندگزینه‌ای",
+      "source_badge": "امتحان پایان ترم زنان دانشگاه تهران",
+      "stem": "خانمی 19 ساله G1P1، در روز سوم بعد از زایمان بدون عارضه به علت صحبت‌های غیرطبیعی و نامفهوم به درمانگاه آورده شده است. علائم حیاتی وی طبیعی بوده و هوشیاری او کامل است. تشخیص اولیه کدام بوده و اولین اقدام شما در این شرایط چیست؟",
+      "options": [
+        {
+          "key": "A",
+          "text": "افسردگی بعد از زایمان - مشاوره روانپزشکی",
+          "is_correct": false
+        },
+        {
+          "key": "B",
+          "text": "افسردگی بعد از زایمان - تجویز داروهای ضدافسردگی",
+          "is_correct": false
+        },
+        {
+          "key": "C",
+          "text": "سایکوز بعد از زایمان - ارجاع به روانپزشک",
+          "is_correct": false
+        },
+        {
+          "key": "D",
+          "text": "سایکوز بعد از زایمان - بستری و انجام مشاوره روانپزشکی",
+          "is_correct": true
+        }
+      ],
+      "correct_answer": "D",
+      "detailed_explanation": {
+        "rationale_title": "۱. تحلیل پاسخ صحیح و منطق بالینی",
+        "rationale": "**سایکوز بعد از زایمان:** سایکوز بعد از زایمان شدیدترین شکل اختلال عقلانی و ذهنی است. در زنان با اختلال زمینه‌ای مثل اختلالات دوقطبی یا اسکیزوفرنی، بیشترین شیوع را دارد. سایکوز بعد از زایمان یک **اورژانس پزشکی** بوده و باید فوراً جهت بستری و درمان ارجاع داده شود.\n\n**توضیح:** با توجه به جدول بسیار مهم ارائه شده در پاسخ به سؤال 23، سایکوز بعد از زایمان، 2 تا 3 روز بعد از زایمان رخ می‌دهد. سایکوز بعد از زایمان یک اورژانس روانپزشکی بوده و بیمار باید سریعاً بستری شود.",
+        "mini_lesson_title": "۳. نکات تکمیلی و جمع‌بندی (Follow up)",
+        "mini_lesson": "1. داروهای انتخابی در درمان افسردگی در دوران حاملگی، عبارتند از:\n  - الف) سرترالین\n  - ب) سیتالوپرام\n  - ج) اس‌سیتالوپرام\n2. تنها داروی SSRI که باید از مصرف آن در حاملگی، اجتناب نمود، **پاروکستین** است، چراکه موجب **آنومالی قلبی** در جنین می‌شود. در صورت مصرف این دارو، باید اکوکاردیوگرافی از قلب جنین انجام شود.\n3. هنگام انتخاب داروهای ضدافسردگی در حاملگی، باید ترجیحاً دارویی انتخاب شود که قبلاً برای بیمار مؤثر بوده است.\n4. نکات مهم در **اندوه پس از زایمان (Postpartum blues)** عبارتند از:\n  - الف) 2 تا 4 روز بعد از زایمان شروع شده و در عرض 10 روز بهبود می‌یابد.\n  - ب) بی‌خوابی خفیف، **گریه**، خستگی، تحریک‌پذیری، تمرکز ضعیف و خلق افسرده از علائم آن هستند.\n  - ج) یکی از علائم مهم آن گریه بوده که پس از آن بیمار تسکین می‌یابد.\n  - د) نیازی به درمان نداشته و خودبه‌خود با اقدامات حمایتی و اطمینان‌بخشی طی 1 تا 2 هفته (متوسط 10 روز) خوب می‌شود."
+      }
+    }
+  ],
+  "audit": {
+    "first_source_number": 26,
+    "last_source_number": 28,
+    "total_extracted": 3,
+    "missing_numbers_in_sequence": [],
+    "duplicate_numbers": [],
+    "non_standard_option_counts": [],
+    "incomplete_boundary_questions": [],
+    "missing_answers": [],
+    "missing_explanations": [],
+    "key_text_discrepancies": [],
+    "image_dependent_questions": [],
+    "unreadable_segments": []
+  }
+}

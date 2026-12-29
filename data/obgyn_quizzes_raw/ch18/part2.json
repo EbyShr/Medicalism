@@ -1,0 +1,79 @@
+{
+  "schema_version": "2.0-medicalism-native",
+  "meta": {
+    "book_title": "زنان و مامایی ۱ (QB Series - مؤسسه فرهنگی انتشاراتی دکتر کامران احمدی)",
+    "subject_id": "obstetrics-gynecology",
+    "chapter_id": "ch18-post-term-pregnancy",
+    "chapter_title": "فصل ۱۸: حاملگی پُست‌ترم",
+    "part_label": "Batch 2 (Question 26 of 26)",
+    "explanation_mode": "STRICT_VERBATIM",
+    "answer_layout_detected": "inline",
+    "source_pdf_page_count": 10
+  },
+  "pagination": {
+    "batch_index": 2,
+    "batch_size_limit": 25,
+    "start_source_number": 26,
+    "end_source_number": 26,
+    "has_more": false,
+    "next_source_number": null,
+    "next_pdf_page_hint": null,
+    "stop_reason": "end_of_document"
+  },
+  "questions": [
+    {
+      "id": "obgyn_ch18_q26",
+      "globalId": "obgyn_ch18_q26",
+      "number": 26,
+      "chapterId": "ch18-post-term-pregnancy",
+      "topic": "برخورد با حاملگی پُست‌ترم",
+      "source": "زنان و مامایی ۱ (QB Series) | فصل ۱۸: حاملگی پُست‌ترم | ص ۲۴۱ | ارتقاء زنان تیر ۹۵ - سئوال مشترک تمام قطب‌ها",
+      "question_type": "چندگزینه‌ای",
+      "source_badge": "ارتقاء زنان تیر ۹۵ - سئوال مشترک تمام قطب‌ها",
+      "stem": "خانمی G2P1L1 بدون مراقبت منظم دوران بارداری با سن حاملگی براساس سونوگرافی در هفته 26 حاملگی، 42 هفته می‌باشد. با شکایت از کاهش حرکت جنین مراجعه نموده است. اقدام مناسب کدام است؟",
+      "options": [
+        {
+          "key": "A",
+          "text": "NST سه روز یکبار",
+          "is_correct": false
+        },
+        {
+          "key": "B",
+          "text": "BPP همان روز",
+          "is_correct": false
+        },
+        {
+          "key": "C",
+          "text": "سزارین",
+          "is_correct": false
+        },
+        {
+          "key": "D",
+          "text": "اینداکشن",
+          "is_correct": true
+        }
+      ],
+      "correct_answer": "D",
+      "detailed_explanation": {
+        "rationale_title": "۱. تحلیل پاسخ صحیح و منطق بالینی",
+        "rationale": "هرگاه وضعیت جنین غیراطمینان‌بخش بود، **القاء زایمان** باید انجام شود. در Case مورد نظر سئوال، حرکات جنین، کاهش یافته است.",
+        "mini_lesson_title": "۳. نکات تکمیلی و جمع‌بندی",
+        "mini_lesson": "**Follow up (مرور و جمع‌بندی بخش):**\n\n1. **اینداکشن لیبر در 41 هفتگی** روش ارجح در برخورد با حاملگی پُست‌ترم است.\n2. نحوه برخورد با **حاملگی پُست‌ترم** را می‌توان به صورت زیر دسته‌بندی نمود:\n  - **الف)** اگر سن دقیق حاملگی، **41 هفته** باشد، بهترین اقدام، القای زایمان است.\n  - **ب)** اگر سن دقیق حاملگی، **کمتر از 41 هفته** باشد باید تحت نظارت دقیق جنینی به ویژه **NST و اندکس مایع آمنیوتیک هفتگی** قرار گیرد.\n  - **ج)** اگر سن حاملگی دقیق نباشد و بین سن حاملگی براساس LMP و سونوگرافی عدم تطابق وجود داشته باشد، باید نظارت جنین با **NST، بیوفیزیکال پروفایل و اندکس مایع آمنیوتیک** انجام شود.\n  - **د)** در هر سن حاملگی پُست‌ترم، اگر وضعیت جنین غیررضایت‌بخش بود، **القای زایمان** اندیکاسیون دارد.\n3. در نوزادان سرحال که مکونیوم دفع کرده‌اند، **لارنگوسکوپی و ساکشن تهاجمی** توصیه نمی‌گردد.\n4. اگر در سونوگرافی، تخمین وزن جنین **بیشتر از 5000 گرم در زنان غیردیابتی و بیشتر از 4500 گرم در زنان دیابتی** باشد، انجام سزارین الکتیو توصیه می‌گردد."
+      }
+    }
+  ],
+  "audit": {
+    "first_source_number": 26,
+    "last_source_number": 26,
+    "total_extracted": 1,
+    "missing_numbers_in_sequence": [],
+    "duplicate_numbers": [],
+    "non_standard_option_counts": [],
+    "incomplete_boundary_questions": [],
+    "missing_answers": [],
+    "missing_explanations": [],
+    "key_text_discrepancies": [],
+    "image_dependent_questions": [],
+    "unreadable_segments": []
+  }
+}

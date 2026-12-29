@@ -56,7 +56,7 @@ TRAILING_ALSO_REF_RE = re.compile(
     r"(?:[؛،.]?\s*)?همچنین\s+به\s+(?:جدول\s+ارائه\s+شده\s+در\s+)?پاسخ\s+(?:به\s+)?س[وئؤ]و?ال(?:ات)?\s+([۰-۹٠-٩\d]+)(?:\s+و\s+([۰-۹٠-٩\d]+))?\s+مراجعه\s+شود\.?\s*$"
 )
 INLINE_TABLE_ALGO_REF_RE = re.compile(
-    r"((?:بر\s*اساس|با\s+توجه\s+به)\s+)?(جدول|الگوریتم)\s+ارائه\s+شده\s+در\s+پاسخ\s+(?:به\s+)?س[وئؤ]و?ال\s+([۰-۹٠-٩\d]+)"
+    r"((?:بر\s*اساس|با\s+توجه\s+به)\s+)?(جدول|الگوریتم)\s+(?:[^\n،.]{0,25}\s+)?ارائه[\u200c\s]+شده\s+در\s+پاسخ\s+(?:به\s+)?س[وئؤ]و?ال\s+([۰-۹٠-٩\d]+)"
 )
 NEXT_PAGE_TABLE_REF_RE = re.compile(
     r"(?:با\s+توجه\s+به\s+)?جدول\s+(?:ارائه\s+شده\s+در\s+)?صفحه\s+بعد"
@@ -417,19 +417,25 @@ def _strip_boilerplate_ref_artifacts(text: str) -> str:
     )
     # Convert "**متن ارجاع[‌ ]?[داده[‌ ]?]?شده از پاسخنامه سئوال X (عنوان):**" to "**عنوان:**"
     s = re.sub(
-        r"(?m)^(?:>\s*)?\*\*متن\s+ارجاع(?:[\u200c\s]*داده)?[\u200c\s]*شده\s+از\s+پاسخ(?:نامه)?\s+س[وئؤ]و?ال(?:ات)?[^*(\n]*?\(([^)\n]+)\)[^*\n]*?\*\*:?\s*",
+        r"(?m)^(?:>\s*)?\*\*(?:متن|جدول)\s+ارجاع(?:[\u200c\s]*داده)?[\u200c\s]*شده\s+از\s+پاسخ(?:نامه)?\s+س[وئؤ]و?ال(?:ات)?[^*(\n]*?\(([^)\n]+)\)[^*\n]*?\*\*:?\s*",
         r"**\1:**\n",
         s,
     )
     # Remove plain "**متن ارجاع[‌ ]?[داده[‌ ]?]?شده از پاسخ[نامه] سئوالات X و Y:**" headers
     s = re.sub(
-        r"(?m)^(?:>\s*)?\*\*[^*\n]*?متن\s+ارجاع(?:[\u200c\s]*داده)?[\u200c\s]*شده\s+از\s+پاسخ(?:نامه)?[^*\n]*?\*\*:?\s*",
+        r"(?m)^(?:>\s*)?\*\*[^*\n]*?(?:متن|جدول)\s+ارجاع(?:[\u200c\s]*داده)?[\u200c\s]*شده\s+از\s+پاسخ(?:نامه)?[^*\n]*?\*\*:?\s*",
         "",
         s,
     )
-    # Remove parenthetical "(متن پاسخ مرجع سئوال ۱)" or "(مربوط به پاسخ سئوال ۱۰)" or "(از پاسخ سئوال ۶)" from headings/captions
+    # Remove standalone "**نقل از پاسخ سئوال/سؤال(ات) X [و Y]:**" headers
     s = re.sub(
-        r"\s*\(\s*(?:متن\s+(?:کامل\s+)?(?:پاسخ\s+)?مرجع|(?:مربوط\s+به|از)\s+(?:پاسخ\s+)?س[وئؤ]و?ال(?:ات)?)\s*[^)]*\)",
+        r"(?m)^(?:>\s*)?\*\*نقل\s+از\s+پاسخ(?:نامه)?\s+س[وئؤ]و?ال(?:ات)?[^*\n]*?\*\*:?\s*",
+        "",
+        s,
+    )
+    # Remove parenthetical "(متن پاسخ مرجع سئوال ۱)" or "(مربوط به پاسخ سئوال ۱۰)" or "(نقل از پاسخ سئوال ۸)" from headings/captions
+    s = re.sub(
+        r"\s*\(\s*(?:متن\s+(?:کامل\s+)?(?:پاسخ\s+)?مرجع|(?:مربوط\s+به|نقل\s+از|از)\s+(?:(?:شکل|جدول|تصویر)\s+)?(?:پاسخ\s+)?س[وئؤ]و?ال(?:ات)?)\s*[^)]*\)",
         "",
         s,
     )
@@ -608,7 +614,10 @@ def resolve_cross_reference(
         rem_txt, r_mini, r_mini_title, r_imgs = _resolve_target_entry(
             ref_table_nums, q_num, ref_lookup, prefer_table_or_algo=True
         )
-        _absorb_meta(r_mini, r_mini_title, r_imgs)
+        if rem_txt and rem_txt == _strip_boilerplate_ref_artifacts(r_mini):
+            _absorb_meta("", "", [])
+        else:
+            _absorb_meta(r_mini, r_mini_title, r_imgs)
         if rem_txt and rem_txt not in reminder_parts:
             reminder_parts.append(rem_txt)
 
@@ -636,7 +645,7 @@ def resolve_cross_reference(
 
 def normalize_mini_lesson_title(title: str, has_distractors: bool) -> str:
     """When Card 2 (distractors) is absent, renumber leading '۳.' -> '۲.' cleanly."""
-    clean = str(title or "").strip()
+    clean = _strip_boilerplate_ref_artifacts(str(title or "").strip())
     if not clean:
         return "۲. نکات تکمیلی و جمع‌بندی" if not has_distractors else "۳. نکات تکمیلی و جمع‌بندی"
     if not has_distractors:
@@ -771,8 +780,11 @@ def normalize_questions(
                 }
             )
 
-        if len(set(norm_opt_texts)) != 4:
-            hard_errors.append(f"Q{idx} ({qid}): duplicate option text detected within question")
+        corr_norm = next(
+            re.sub(r"\s+", " ", o["text"]).strip() for o in bound_options if o["is_correct"]
+        )
+        if norm_opt_texts.count(corr_norm) > 1:
+            hard_errors.append(f"Q{idx} ({qid}): correct option text duplicates another option")
 
         has_distractors = bool(has_any_wrong_exp or distractors_markdown)
 
