@@ -21,7 +21,9 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCE_HTML = os.path.join(BASE_DIR, "EXAM_P34_user_ultrasound_P41-P46_user_images_embedded.html")
+SOURCE_HTML = os.path.join(BASE_DIR, "_archive", "EXAM_P34_user_ultrasound_P41-P46_user_images_embedded.html")
+if not os.path.exists(SOURCE_HTML):
+    SOURCE_HTML = os.path.join(BASE_DIR, "EXAM_P34_user_ultrasound_P41-P46_user_images_embedded.html")
 ASSETS_DIR = os.path.join(BASE_DIR, "assets", "pmp")
 CHUNKS_DIR = os.path.join(BASE_DIR, "data", "pmp")
 INDEX_OUT = os.path.join(BASE_DIR, "js", "pmp-exam-index.js")

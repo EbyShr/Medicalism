@@ -28,7 +28,7 @@ if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DEFAULT_INPUT = BASE_DIR / "content" / "quizzes" / "traditional_medicine_past_exam.txt"
+DEFAULT_INPUT = BASE_DIR / "content" / "quizzes" / "traditional_medicine" / "traditional_medicine_past_exam.txt"
 OUT_JS = BASE_DIR / "data" / "quizzes" / "traditional_medicine_data.js"
 OUT_JSON = BASE_DIR / "data" / "quizzes" / "traditional_medicine_quiz.json"
 

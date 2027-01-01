@@ -1,6 +1,6 @@
 /* ==========================================================================
-   MEDICALISM ALBORZ — PMP CLINICAL EXAM WORKSTATION STYLES
-   Aligned with Medicalism Design System, Light & Dark Themes, RTL, & Zoom
+   MEDLECTA ALBORZ — PMP CLINICAL EXAM WORKSTATION STYLES
+   Aligned with Medlecta Design System, Light & Dark Themes, RTL, & Zoom
    ========================================================================== */
 
 :root {
@@ -151,7 +151,7 @@ body.pmp-page::-webkit-scrollbar-thumb:hover,
 }
 
 /* ==========================================================================
-   TOP STICKY MEDICALISM HEADER ADJUSTMENTS
+   TOP STICKY MEDLECTA HEADER ADJUSTMENTS
    ========================================================================== */
 .pmp-app-header {
   position: sticky;

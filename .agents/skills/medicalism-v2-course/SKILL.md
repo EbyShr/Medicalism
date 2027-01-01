@@ -6,7 +6,9 @@ description: >-
   build_courses.bat or compile_v2_course.py, or verifying V2 course pages.
 ---
 
-# Medicalism V2.7 Course Creation & Build Runbook
+# Medlecta V2.7 Course Creation & Build Runbook
+
+> See `PROJECT_MAP.md` at repository root for the full directory layout and quiz/legacy workflows.
 
 Follow this procedure whenever adding a new V2.7 course or compiling new chapter files.
 
@@ -47,7 +49,7 @@ Check compiler output to verify:
 ## 4. Verify in Browser (HTTP & `file://`)
 1. Run the site-wide V2 regression suite:
    ```sh
-   python scratch/verify_v2_phases1_3.py
+   python tests/verify_v2_courses.py
    ```
 2. For a new `<courseId>.html`, also test in Playwright across desktop (`1280x800`) and mobile (`375x812`), light and dark themes, under both `http://` and `file://`:
    - Zero console/page errors and `<= 1px` horizontal overflow.

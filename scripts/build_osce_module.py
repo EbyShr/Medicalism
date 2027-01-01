@@ -566,7 +566,7 @@ def build_osce_module(base_dir):
     Main builder for Master OSCE, PMP, and KF Surgery Guide.
     Processes the markdown file and creates the flagship chapter record.
     """
-    md_path = os.path.join(base_dir, 'chapters', 'Surgery', 'Master OSCE, PMP, and KF Surgery Guide.md')
+    md_path = os.path.join(base_dir, 'content', 'legacy', 'surgery', 'Master OSCE, PMP, and KF Surgery Guide.md')
     if not os.path.exists(md_path):
         print(f"Error: Markdown file not found at: {md_path}")
         return None

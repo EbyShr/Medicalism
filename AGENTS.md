@@ -1,4 +1,13 @@
-# Medicalism Alborz — Workspace Rules (V2.7)
+# Medlecta (مدلکتا) Alborz — Workspace Rules (V2.7)
+
+> **Note:** Previously branded as **Medicalism (مدیکالیسم)**. Legacy `localStorage` keys (`medicalism_*`) and V2 chunk globals (`window.__MEDICALISM_V2_CACHE`, `window.MEDICALISM_V2_INDEX`, `medicalism.chapter.v2`) are intentionally preserved for live GitHub Pages user-data compatibility.
+> **Master Project Map:** See [PROJECT_MAP.md](PROJECT_MAP.md) for the complete directory architecture, old-to-new path migration table, build/quiz commands, and live runtime map.
+
+## 0. Directory Separation Contract
+- **Runtime only:** Root `*.html`, `css/`, `js/`, `data/`, `assets/` — never store raw input files inside `data/`.
+- **Authoring sources only:** `content/v2/<courseId>/` (V2.7 chapters), `content/quizzes/<course>/` (raw quizzes), `content/legacy/` (V1/V1.5 markdown sources).
+- **Media:** Radiology galleries & manifests live in `assets/radiology/`; PMP images in `assets/pmp/`; OB/GYN quiz diagrams in `assets/quizzes/obgyn/`.
+- **Active scripts & tests:** Active compilers/importers live at `scripts/` top level (`scripts/legacy/` holds historical builders); active tests live in `tests/verify_v2_courses.py` and `tests/e2e/`.
 
 ## 1. User Study Data Integrity (Critical)
 - Never clear, reset, or destructively mutate `localStorage` keys holding user study data (`medicalism_highlights_v1`, `medicalism_ink_labs_v1`, `med_bookmarks`, `med_completed_chapters`) during course builds, engine upgrades, or chapter re-compilations.

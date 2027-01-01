@@ -2071,7 +2071,7 @@ def extract_section_title(first_line, chunk_lines, part_num):
 
 def build_single_chapter(config, base_dir):
     """Processes a single Surgery markdown file into structured chapter record."""
-    input_path = os.path.join(base_dir, 'chapters', 'Surgery', config['filename'])
+    input_path = os.path.join(base_dir, 'content', 'legacy', 'surgery', config['filename'])
     if not os.path.exists(input_path):
         print(f"Error: Could not find markdown file: {input_path}")
         return None, []
@@ -2138,7 +2138,7 @@ def build_single_chapter(config, base_dir):
 
     # Check for dedicated Exam Summary Markdown file
     summary_candidates = [
-        os.path.join(base_dir, 'chapters', 'Surgery', 'summaries', config['filename']),
+        os.path.join(base_dir, 'content', 'legacy', 'surgery', 'summaries', config['filename']),
         os.path.join(base_dir, config['filename'])
     ]
     exam_summary_html = None
@@ -2148,6 +2148,7 @@ def build_single_chapter(config, base_dir):
             try:
                 # Local import or builder call
                 sys.path.insert(0, os.path.join(base_dir, 'scripts'))
+                sys.path.insert(0, os.path.join(base_dir, 'scripts', 'legacy'))
                 import build_biliary_exam_summary
                 exam_summary_html, summary_content = build_biliary_exam_summary.build_biliary_summary_html(sc)
                 print(f"  ✓ Attached High-Yield Exam Summary from: {os.path.basename(sc)}")

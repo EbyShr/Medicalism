@@ -1,5 +1,5 @@
 /**
- * MEDICALISM ALBORZ - PMP SURGERY EXAM ENGINE (UPGRADED + SHARDED)
+ * MEDLECTA ALBORZ - PMP SURGERY EXAM ENGINE (UPGRADED + SHARDED)
  * Preserves 100% of PMP Surgery Trainer 3.1 scoring, branching, timer, pause/auto-pause,
  * backup/restore, clinical error analysis, and case review mechanics while loading
  * data chunks dynamically on demand (< 100 KB per request).
@@ -491,7 +491,7 @@
   }
 
   /* ========================================================================
-   * 5. RENDERERS (Medicalism Clinical Workstation UI + Full Original Detail)
+   * 5. RENDERERS (Medlecta Clinical Workstation UI + Full Original Detail)
    * ======================================================================== */
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -719,7 +719,7 @@
 
     return '<main class="landing"><div class="landing-inner">' +
       '<section class="pmp-hero-banner">' +
-        '<div class="pmp-hero-badge"><span>🖥️ ایستگاه شبیه‌ساز بالینی مدیکالیسم البرز</span><span class="version-pill">نسخه ۳.۱</span></div>' +
+        '<div class="pmp-hero-badge"><span>🖥️ ایستگاه شبیه‌ساز بالینی مدلکتا البرز</span><span class="version-pill">نسخه ۳.۱</span></div>' +
         '<h1>سامانه جامع شبیه‌ساز آزمون PMP و کیس‌های بالینی جراحی</h1>' +
         '<p class="lede">مسائل مدیریت بیمار (Patient Management Problem) ویژه کارآموزی و اکسترنی جراحی عمومی؛ شامل ' + num(totalCases) + ' سناریوی بالینی واقعی و ' + num(n) + ' مرحله تصمیم‌گیری همراه با نمره‌دهی استاندارد، تحلیل خطاهای بالینی و تصاویر تشخیصی.</p>' +
         '<p class="image-general-note">تصاویر تشخیصی پنج سناریوی نخست، نمونه‌های آموزشیِ بدون نشانه‌گذاری از موارد دیگرند و لزوماً متعلق به بیمار همان سناریو نیستند؛ برای تمرین تفسیر تصویری ارائه می‌شوند.</p>' +
@@ -1783,7 +1783,7 @@
   }
 
   /* ========================================================================
-   * 7. MEDICALISM TOP TOOLBAR CONTROLS (Theme, Font, Continuous Zoom)
+   * 7. MEDLECTA TOP TOOLBAR CONTROLS (Theme, Font, Continuous Zoom)
    * ======================================================================== */
   function initMedicalismPrefs() {
     if (window.MedicalismShell) {

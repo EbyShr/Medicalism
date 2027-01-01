@@ -14,35 +14,43 @@
         document.documentElement.setAttribute('data-theme', resolved);
         var s = parseFloat(localStorage.getItem('med_font_scale'));
         if (!isNaN(s) && s >= 0.8 && s <= 1.4) document.documentElement.style.setProperty('--font-scale', String(s));
+        if (localStorage.getItem('med_reduced_motion') === 'true') document.documentElement.classList.add('v2-reduced-motion');
       } catch (e) {}
     })();
   </script>
-  <title>مدیکالیسم البرز | پایگاه جامع آموزش پزشکی و یادگیری بالینی (ABZUMS)</title>
+  <title>مدلکتا البرز | پایگاه جامع آموزش پزشکی و یادگیری بالینی (ABZUMS)</title>
   <meta name="description" content="سامانه جامع آموزش پزشکی و یادگیری بالینی ویژه دانشجویان پزشکی دانشگاه علوم پزشکی البرز (ABZUMS).">
   <meta name="theme-color" content="#0d9488">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d9488'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='%23fff' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
 
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
+  <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  </noscript>
 
-  <link rel="stylesheet" href="./css/portal.css?v=20261129b">
-  <link rel="stylesheet" href="./css/design-system-v2.css?v=20261121d">
+  <link rel="stylesheet" href="./css/portal.css?v=20270101d">
+  <link rel="stylesheet" href="./css/design-system-v2.css?v=20270101d">
 </head>
 <body class="portal-page">
 
   <!-- Minimalist Sticky Top Navbar -->
   <header class="portal-header">
     <div class="portal-container portal-header-inner">
-      <a href="./index.html" class="portal-brand" aria-label="مدیکالیسم البرز صفحه اصلی">
+      <a href="./index.html" class="portal-brand" aria-label="مدلکتا البرز صفحه اصلی">
         <div class="portal-brand-icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
           </svg>
         </div>
         <div style="display:flex;align-items:baseline;gap:4px;">
-          <span class="portal-brand-title">مدیکالیسم</span>
+          <span class="portal-brand-title">مدلکتا</span>
           <span class="portal-brand-badge">دانشگاه علوم پزشکی البرز</span>
         </div>
       </a>
@@ -69,7 +77,7 @@
                 </div>
                 <div style="flex:1;">
                   <div class="dropdown-course-title">زنان و زایمان (بکمن و لینگ ویرایش ۹)</div>
-                  <div class="dropdown-course-meta">موتور V2 نیتیو • آماده برای ۵۰ فصل بالینی</div>
+                  <div class="dropdown-course-meta">موتور V2 نیتیو • ۵۰ فصل کامل بالینی</div>
                 </div>
               </div>
             </a>
@@ -81,7 +89,7 @@
                 </div>
                 <div style="flex:1;">
                   <div class="dropdown-course-title">اصول جمعیت‌شناسی</div>
-                  <div class="dropdown-course-meta">موتور V2 نیتیو • پزشکی اجتماعی و سلامت جمعیت</div>
+                  <div class="dropdown-course-meta">موتور V2 نیتیو • ۱۷ فصل کامل</div>
                 </div>
               </div>
             </a>
@@ -117,7 +125,19 @@
                 </div>
                 <div style="flex:1;">
                   <div class="dropdown-course-title">رادیولوژی و تصویربرداری بالینی</div>
-                  <div class="dropdown-course-meta">۴ فصل جامع • ۴۷۴ کلیشه</div>
+                  <div class="dropdown-course-meta">۴ فصل جامع • ۴۹۵ کلیشه</div>
+                </div>
+              </div>
+            </a>
+
+            <a href="./pmp-exam.html" class="dropdown-course-card">
+              <div class="dropdown-course-header">
+                <div class="dropdown-course-icon-active" style="background:rgba(79,70,229,0.14);color:#4f46e5;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                </div>
+                <div style="flex:1;">
+                  <div class="dropdown-course-title">شبیه‌ساز آزمون PMP جراحی</div>
+                  <div class="dropdown-course-meta">۴۶ کیس بالینی • ۱۰۰ مرحله تصمیم‌گیری</div>
                 </div>
               </div>
             </a>
@@ -174,10 +194,10 @@
         <span>ویژه دانشجویان و کادر آموزشی دانشگاه علوم پزشکی البرز (ABZUMS)</span>
       </div>
       <h3 style="font-size:clamp(20px,2.5vw,25px);font-weight:900;margin-block-end:10px;color:var(--text-primary);">
-        چشم‌انداز مدیکالیسم: مرجعیت متمرکز آموزش پزشکی، از کلاس درس تا بالین بیمار
+        چشم‌انداز مدلکتا: مرجعیت متمرکز آموزش پزشکی، از کلاس درس تا بالین بیمار
       </h3>
       <p style="font-size:14.5px;color:var(--text-secondary);line-height:1.8;margin-block-end:14px;">
-        <strong>مدیکالیسم البرز (نسخه ۲)</strong> یکپارچگی کامل میان درسنامه‌های بالینی، اطلس‌های تصویربرداری، بانک سوالات تحلیلی و شبیه‌سازهای تصمیم‌گیری (PMP و OSCE) را با اجرای فوری و ۱۰۰٪ آفلاین در کلاس و بخش بالینی فراهم می‌سازد.
+        <strong>مدلکتا البرز (نسخه ۲)</strong> یکپارچگی کامل میان درسنامه‌های بالینی، اطلس‌های تصویربرداری، بانک سوالات تحلیلی و شبیه‌سازهای تصمیم‌گیری (PMP و OSCE) را با اجرای فوری و ۱۰۰٪ آفلاین در کلاس و بخش بالینی فراهم می‌سازد.
       </p>
       <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:13px;font-weight:700;color:var(--accent-primary);">
         <span>✓ آماده‌سازی برای آزمون‌های دانشگاهی و پره‌انترنی</span>
@@ -193,22 +213,22 @@
       <div class="stat-pill-item">
         <div class="stat-pill-icon stat-icon-cyan">📚</div>
         <div class="stat-pill-content">
-          <div class="stat-pill-value">۵۸+ <span class="stat-pill-unit">فصل آموزشی</span></div>
-          <div class="stat-pill-label">زنان و زایمان، جراحی، بهداشت و رادیولوژی</div>
+          <div class="stat-pill-value">۱۲۵ <span class="stat-pill-unit">فصل آموزشی</span></div>
+          <div class="stat-pill-label">زنان و زایمان، جمعیت‌شناسی، جراحی، بهداشت و رادیولوژی</div>
         </div>
       </div>
       <div class="stat-pill-item">
         <div class="stat-pill-icon stat-icon-sky">🩻</div>
         <div class="stat-pill-content">
-          <div class="stat-pill-value">۴۷۴ <span class="stat-pill-unit">کلیشه رادیولوژی</span></div>
-          <div class="stat-pill-label">اطلس دیجیتال با زوم و کنتراست پویا</div>
+          <div class="stat-pill-value">۴۹۵ <span class="stat-pill-unit">کلیشه رادیولوژی</span></div>
+          <div class="stat-pill-label">اطلس دیجیتال و آزمون تصویری با زوم و کنتراست پویا</div>
         </div>
       </div>
       <div class="stat-pill-item">
         <div class="stat-pill-icon stat-icon-emerald">✅</div>
         <div class="stat-pill-content">
-          <div class="stat-pill-value">۸۸۰+ <span class="stat-pill-unit">سوال و کیس</span></div>
-          <div class="stat-pill-label">بانک آزمون جراحی، NCD و شبیه‌ساز PMP</div>
+          <div class="stat-pill-value">۲,۶۰۰+ <span class="stat-pill-unit">سوال و کیس</span></div>
+          <div class="stat-pill-label">بانک آزمون ۵ رشته تخصصی + شبیه‌ساز ۴۶ کیس PMP</div>
         </div>
       </div>
       <div class="stat-pill-item">
@@ -224,7 +244,7 @@
   <!-- Bento Grid Modules -->
   <section class="portal-container portal-modules-section" id="modules">
     <div class="modules-section-header">
-      <div class="modules-section-pill"><span>معماری یکپارچه آموزش پزشکی مدیکالیسم V2</span></div>
+      <div class="modules-section-pill"><span>معماری یکپارچه آموزش پزشکی مدلکتا V2</span></div>
       <h2 class="modules-section-title">ماژول‌ها و دوره‌های آموزشی سامانه البرز</h2>
       <p class="modules-section-desc">دسترسی منظم و همسان به تمامی کورس‌های بالینی، اطلس‌های تصویری و سامانه‌های خودارزیابی.</p>
     </div>
@@ -242,7 +262,7 @@
           <div class="bento-card-body">
             <h3 class="bento-card-title">زنان و زایمان (رفرنس بکمن و لینگ ویرایش ۹)</h3>
             <p class="bento-card-text">
-              معماری جدید Medicalism V2 ویژه ۵۰ فصل Beckmann &amp; Ling 9th Ed؛ شامل میکروپاراگراف‌های استاندارد، نوار تعاملی سن بارداری، امتیازدهی بالینی (Bishop/APGAR)، ایستگاه OSCE و دستورات بخش زایمان.
+              معماری جدید Medlecta V2 ویژه ۵۰ فصل Beckmann &amp; Ling 9th Ed؛ شامل میکروپاراگراف‌های استاندارد، نوار تعاملی سن بارداری، امتیازدهی بالینی (Bishop/APGAR)، ایستگاه OSCE و دستورات بخش زایمان.
             </p>
             <div class="bento-tags-list">
               <span class="bento-tag">الگوریتم‌های ACOG</span>
@@ -272,12 +292,12 @@
           <div class="bento-card-body">
             <h3 class="bento-card-title">اصول جمعیت‌شناسی و سلامت جمعیت</h3>
             <p class="bento-card-text">
-              معماری بومی Medicalism V2 ویژه مباحث جمعیت‌شناسی پزشکی و پزشکی اجتماعی؛ شامل سلامت سالمندان، گذار جمعیت‌شناختی، سطوح چهارگانه پیشگیری، مراقبت‌های ادغام‌یافته کشوری و مرور شب امتحان.
+              معماری بومی Medlecta V2 در ۱۷ فصل کامل ویژه مباحث جمعیت‌شناسی پزشکی و پزشکی اجتماعی؛ شامل سلامت سالمندان، گذار جمعیت‌شناختی، سطوح چهارگانه پیشگیری، مراقبت‌های ادغام‌یافته کشوری و مرور شب امتحان.
             </p>
             <div class="bento-tags-list">
+              <span class="bento-tag">۱۷ فصل کامل</span>
               <span class="bento-tag">سلامت سالمندان</span>
               <span class="bento-tag">شاخص‌های جمعیتی</span>
-              <span class="bento-tag">مراقبت‌های ادغام‌یافته</span>
               <span class="bento-tag">مرور سریع هوشمند</span>
             </div>
           </div>
@@ -361,11 +381,11 @@
           <div class="bento-card-body">
             <h3 class="bento-card-title">اطلس و آموزش رادیولوژی بالینی</h3>
             <p class="bento-card-text">
-              ۴ سرفصل ماژور و ۴۷۴ کلیشه رادیولوژی با کیفیت بالا؛ اصول تفسیر گرافی ساده شکم و اسکلتی، CT اسکن مغز و مطالعات حاجب ادراری همراه با نمایشگر زوم/کنتراست و آزمون تصویری.
+              ۴ سرفصل ماژور و ۴۷۴ کلیشه رادیولوژی + ۲۱ تصویر آزمون با کیفیت بالا؛ اصول تفسیر گرافی ساده شکم و اسکلتی، CT اسکن مغز و مطالعات حاجب ادراری همراه با نمایشگر زوم/کنتراست و آزمون تصویری.
             </p>
             <div class="bento-tags-list">
               <span class="bento-tag">۴ سرفصل ماژور</span>
-              <span class="bento-tag">۴۷۴ کلیشه رادیولوژی</span>
+              <span class="bento-tag">۴۹۵ کلیشه و کیس</span>
               <span class="bento-tag">آزمون تصویری</span>
             </div>
           </div>
@@ -390,12 +410,13 @@
           <div class="bento-card-body">
             <h3 class="bento-card-title">بانک جامع آزمون و سوالات تحلیلی</h3>
             <p class="bento-card-text">
-              بانک جامع سوالات تحلیلی در ۳۷ مبحث تخصصی (جراحی جنرال لارنس، ریکال‌های جراحی، بیماری‌های غیرواگیر و رادیولوژی) با بارگذاری فوق‌سریع روی تقاضا، پاسخ تشریحی ۳ کارتی و شبیه‌ساز کارنامه‌دار.
+              بانک جامع ۲,۵۴۶+ سوال تحلیلی در ۸۰ آزمونک و ۵ رشته تخصصی (زنان و زایمان، جراحی لارنس و ریکال‌ها، اصول جمعیت‌شناسی، بیماری‌های غیرواگیر و طب سنتی) با بارگذاری روی تقاضا، پاسخ تشریحی ۳ کارتی و کارنامه هوشمند.
             </p>
             <div class="bento-tags-list">
-              <span class="bento-tag">جراحی لارنس و ریکال‌ها</span>
-              <span class="bento-tag">بیماری‌های غیرواگیر</span>
-              <span class="bento-tag">پاسخ تشریحی ۳ کارتی</span>
+              <span class="bento-tag">زنان و زایمان (۱۰۳۴ سوال)</span>
+              <span class="bento-tag">جراحی و ریکال‌ها (۵۹۳)</span>
+              <span class="bento-tag">جمعیت‌شناسی و NCD</span>
+              <span class="bento-tag">طب سنتی (۸۰)</span>
             </div>
           </div>
         </div>
@@ -444,19 +465,19 @@
         <div class="portal-brand-icon" style="width:30px;height:30px;">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
         </div>
-        <span style="font-weight:900;font-size:15px;">مدیکالیسم البرز | سامانه جامع آموزش علوم پزشکی و بالینی (ABZUMS)</span>
+        <span style="font-weight:900;font-size:15px;">مدلکتا البرز | سامانه جامع آموزش علوم پزشکی و بالینی (ABZUMS)</span>
       </div>
       <p class="footer-copy">
         بستری یکپارچه و سریع برای دانشجویان پزشکی دانشگاه علوم پزشکی البرز؛ قابل استفاده در کلاس درس، مطالعه شب امتحان و راند بالینی.
       </p>
       <div style="font-size:12px;color:var(--text-muted);margin-block-start:10px;">
-        دانشگاه علوم پزشکی و خدمات بهداشتی درمانی البرز • پاییز ۱۴۰۵ • Medicalism V2
+        دانشگاه علوم پزشکی و خدمات بهداشتی درمانی البرز • پاییز ۱۴۰۵ • Medlecta V2
       </div>
     </div>
   </footer>
 
   <!-- Lightweight Startup Scripts (< 150 KB total page payload; search index lazy-loaded on demand) -->
-  <script src="./js/universal-shell.js?v=20261130e"></script>
+  <script src="./js/universal-shell.js?v=20270101b"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       var chapters = Array.isArray(window.GLOBAL_SEARCH_INDEX) ? window.GLOBAL_SEARCH_INDEX : [];
@@ -472,7 +493,7 @@
         if (searchIndexLoading) return;
         searchIndexLoading = true;
         var s = document.createElement('script');
-        s.src = './js/data/global-search-index.js?v=20261202g';
+        s.src = './js/data/global-search-index.js?v=20270101b';
         s.async = true;
         s.onload = function () {
           chapters = Array.isArray(window.GLOBAL_SEARCH_INDEX) ? window.GLOBAL_SEARCH_INDEX : [];

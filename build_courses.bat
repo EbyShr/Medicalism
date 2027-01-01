@@ -5,7 +5,7 @@ setlocal enabledelayedexpansion
 cd /d "%~dp0"
 
 echo ============================================================
-echo   Medicalism V2.7 - Universal Course Compiler
+echo   Medlecta V2.7 - Universal Course Compiler
 echo ============================================================
 echo.
 

@@ -3,7 +3,7 @@
 """
 Medical Study WebApp - OB/GYN (زنان و مامایی) Multi-Part Quiz Importer & Validator
 ===================================================================================
-Ingests 1+ raw JSON/MD/TXT parts from data/obgyn_quizzes_raw/<slug>/ (including
+Ingests 1+ raw JSON/MD/TXT parts from content/quizzes/obgyn/<slug>/ (including
 2.0-medicalism-native paginated envelopes), merges & normalizes them into the
 Medicalism Quiz Bank schema, expands intra-chapter cross-references verbatim,
 validates rendering safety & answer key completeness, exports dual JSON + _data.js
@@ -35,7 +35,7 @@ if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DEFAULT_RAW_ROOT = BASE_DIR / "data" / "obgyn_quizzes_raw"
+DEFAULT_RAW_ROOT = BASE_DIR / "content" / "quizzes" / "obgyn"
 DEFAULT_OUT_DIR = BASE_DIR / "data" / "quizzes"
 DEFAULT_MANIFEST_PATH = DEFAULT_OUT_DIR / "obgyn_manifest.json"
 DEFAULT_REGISTRY_PATH = BASE_DIR / "js" / "data" / "quiz-registry.js"
@@ -1281,7 +1281,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         description="Automated multi-part MCQ JSON importer & validator for OB/GYN (زنان و مامایی)."
     )
-    parser.add_argument("slug", nargs="?", help="Chapter folder slug under data/obgyn_quizzes_raw/ (e.g. ch01)")
+    parser.add_argument("slug", nargs="?", help="Chapter folder slug under content/quizzes/obgyn/ (e.g. ch01)")
     parser.add_argument("--all", action="store_true", help="Process all chapter folders under raw root")
     parser.add_argument("--fix", action="store_true", help="Auto-clean rendering-safety issues before export")
     parser.add_argument(

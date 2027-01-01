@@ -1,5 +1,5 @@
 /**
- * MEDICALISM ALBORZ - PMP SURGERY EXAM CHUNK LOADER
+ * MEDLECTA ALBORZ - PMP SURGERY EXAM CHUNK LOADER
  * - Unregisters any stale Service Workers on startup
  * - Resolves which chunk owns each case/item from window.PMP_EXAM_INDEX
  * - Loads ONLY the requested < 100 KB chunk on demand via dynamic <script>

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MEDICALISM V2 — GLOBAL SEARCH INDEX BUILDER
+MEDLECTA V2 — GLOBAL SEARCH INDEX BUILDER
 Extracts lightweight search records from all courses (Communicable/NCD, Radiology,
 Surgery, and V2 courses like OB/GYN) into js/data/global-search-index.js (< 40 KB)
 so index.html no longer has to load 894 KB of full course registries at startup.
@@ -190,7 +190,7 @@ def build_index():
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     payload = json.dumps(items, ensure_ascii=False, separators=(",", ":"))
     js_out = (
-        "/* Medicalism V2 Global Search Index (Auto-Generated — Lightweight Portal Search) */\n"
+        "/* Medlecta V2 Global Search Index (Auto-Generated — Lightweight Portal Search) */\n"
         f"window.GLOBAL_SEARCH_INDEX = {payload};\n"
     )
     OUT_PATH.write_text(js_out, encoding="utf-8")

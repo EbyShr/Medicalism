@@ -48,14 +48,16 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (evtErr) {}
   }
 
-  // Helper to mount a chapter (supports on-demand single-chapter loading when SurgeryLoader is present)
+  // Helper to mount a chapter (supports on-demand single-chapter loading when ChapterChunkLoader or SurgeryLoader is present)
+  const chunkLoader = window.ChapterChunkLoader || window.SurgeryLoader;
+
   function mountChapter(chapterId) {
     const seq = ++mountSeq;
     const fallbackEntry = chapters.find(c => c && c.id === chapterId) || chapters[0];
     if (!fallbackEntry || !contentContainer) return;
 
-    if (window.SurgeryLoader && typeof window.SurgeryLoader.loadChapter === 'function') {
-      window.SurgeryLoader.loadChapter(fallbackEntry.id, (err, fullChapter) => {
+    if (chunkLoader && typeof chunkLoader.loadChapter === 'function') {
+      chunkLoader.loadChapter(fallbackEntry.id, (err, fullChapter) => {
         if (seq !== mountSeq) return; // superseded by newer navigation
         if (err || !fullChapter) {
           console.error('Failed to load chapter:', fallbackEntry.id, err);
@@ -77,8 +79,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 1. Determine initial chapter ID (prefer URL hash target, else saved state, else chapters[0])
   let initialChapterId = window.appState ? window.appState.activeChapterId : chapters[0].id;
-  if (window.SurgeryLoader && typeof window.SurgeryLoader.resolveChapterFromHash === 'function' && window.location.hash) {
-    const hashChapterId = window.SurgeryLoader.resolveChapterFromHash(window.location.hash);
+  if (chunkLoader && typeof chunkLoader.resolveChapterFromHash === 'function' && window.location.hash) {
+    const hashChapterId = chunkLoader.resolveChapterFromHash(window.location.hash);
     if (hashChapterId) {
       initialChapterId = hashChapterId;
     }

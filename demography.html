@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <title>اصول جمعیت‌شناسی | مدیکالیسم البرز</title>
+  <title>اصول جمعیت‌شناسی | مدلکتا البرز</title>
   <meta name="description" content="درسنامه بومی V2 اصول جمعیت‌شناسی و سلامت جمعیت ویژه دانشجویان پزشکی دانشگاه علوم پزشکی البرز با مرور شب امتحان، الگوریتم‌ها و جداول کاربردی." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23d97706%22/><text y=%22.9em%22 x=%2214%22 font-size=%2268%22>📊</text></svg>" />
 
@@ -40,8 +40,8 @@
   </noscript>
 
   <!-- Unified V2 Design System & Native V2 Course Engine Styles -->
-  <link rel="stylesheet" href="./css/design-system-v2.css?v=20261121f" />
-  <link rel="stylesheet" href="./css/course-v2.css?v=20261203b" />
+  <link rel="stylesheet" href="./css/design-system-v2.css?v=20270101d" />
+  <link rel="stylesheet" href="./css/course-v2.css?v=20270101b" />
 </head>
 <body>
   <!-- GPU Reading Progress Bar -->
@@ -61,7 +61,7 @@
           </svg>
         </button>
 
-        <a href="./index.html" class="v2-icon-btn" title="بازگشت به خانه مدیکالیسم" aria-label="بازگشت به خانه">
+        <a href="./index.html" class="v2-icon-btn" title="بازگشت به خانه مدلکتا" aria-label="بازگشت به خانه">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
             <polyline points="9 22 9 12 15 12 15 22"></polyline>
@@ -69,7 +69,7 @@
         </a>
 
         <a href="./index.html" class="v2-brand">
-          <span class="v2-brand-icon" aria-hidden="true">
+          <span class="v2-brand-icon" aria-hidden="true" style="background:linear-gradient(135deg,#d97706 0%,#ea580c 100%);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
               <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
             </svg>
@@ -121,7 +121,7 @@
       <aside class="v2-sidebar" aria-label="فهرست فصل‌های اصول جمعیت‌شناسی">
         <div class="v2-sidebar-header">
           <span class="v2-sidebar-title">سرفصل‌های اصول جمعیت‌شناسی</span>
-          <a href="./quiz.html" style="font-size:11.5px;font-weight:700;color:var(--accent-primary);text-decoration:none;">آزمونک‌ها ←</a>
+          <a href="./quiz.html?course=demography" style="font-size:11.5px;font-weight:700;color:var(--accent-primary);text-decoration:none;">آزمونک‌ها ←</a>
         </div>
 
         <div class="v2-progress-box">
@@ -165,6 +165,9 @@
       <button type="button" class="v2-cram-btn" id="mobileExamCramToggleBtn" style="display:none;" aria-pressed="false">
         <span>⚡</span><span>شب امتحان</span>
       </button>
+      <a href="./quiz.html?course=demography" class="v2-cram-btn" style="display:inline-flex;text-decoration:none;" title="آزمونک‌های اصول جمعیت‌شناسی">
+        <span>📝</span><span>آزمونک‌ها</span>
+      </a>
     </div>
 
     <div class="v2-progress-box">
@@ -222,9 +225,9 @@
   </div>
 
   <!-- Scripts (file:// and https:// compatible dynamic script loading) -->
-  <script src="./js/universal-shell.js?v=20261203b"></script>
-  <script src="./data/demography/index.js?v=20261202g"></script>
-  <script src="./js/course-engine-v2.js?v=20261203b"></script>
+  <script src="./js/universal-shell.js?v=20270101b"></script>
+  <script src="./data/demography/index.js?v=20270101b"></script>
+  <script src="./js/course-engine-v2.js?v=20270101b"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       if (window.CourseEngineV2) {

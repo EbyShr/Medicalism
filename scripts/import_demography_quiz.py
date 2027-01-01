@@ -3,7 +3,7 @@
 """
 Medical Study WebApp - Demography (اصول جمعیت‌شناسی) Multi-Part Quiz Importer & Validator
 =========================================================================================
-Ingests 1+ raw JSON parts from data/demography_quizzes_raw/<slug>/, merges & normalizes
+Ingests 1+ raw JSON parts from content/quizzes/demography/<slug>/, merges & normalizes
 them into the Medicalism Quiz Bank schema, validates rendering safety & anti-bias policies,
 optionally auto-fixes formatting or deterministically balances A/B/C/D keys, exports dual
 JSON + _data.js files, updates data/quizzes/demography_manifest.json, and surgically syncs
@@ -35,7 +35,7 @@ if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DEFAULT_RAW_ROOT = BASE_DIR / "data" / "demography_quizzes_raw"
+DEFAULT_RAW_ROOT = BASE_DIR / "content" / "quizzes" / "demography"
 DEFAULT_OUT_DIR = BASE_DIR / "data" / "quizzes"
 DEFAULT_MANIFEST_PATH = DEFAULT_OUT_DIR / "demography_manifest.json"
 DEFAULT_REGISTRY_PATH = BASE_DIR / "js" / "data" / "quiz-registry.js"
@@ -906,7 +906,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         description="Automated multi-part MCQ JSON importer & validator for Demography (اصول جمعیت‌شناسی)."
     )
-    parser.add_argument("slug", nargs="?", help="Chapter folder slug under data/demography_quizzes_raw/ (e.g. ch01)")
+    parser.add_argument("slug", nargs="?", help="Chapter folder slug under content/quizzes/demography/ (e.g. ch01)")
     parser.add_argument("--all", action="store_true", help="Process all chapter folders under raw root")
     parser.add_argument("--fix", action="store_true", help="Auto-clean rendering-safety issues before export")
     parser.add_argument(

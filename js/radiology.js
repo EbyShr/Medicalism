@@ -1967,7 +1967,7 @@ window.RadiologyModule = (function() {
     if (manifestCache[chapterId] && Object.keys(manifestCache[chapterId].sections).length > 0) {
       // Try to fetch fresh from disk if possible (http/https), fallback to cache
       try {
-        const res = await fetch(`chapters/${chapterId}/images.json?t=${Date.now()}`);
+        const res = await fetch(`assets/radiology/${chapterId}/images.json?t=${Date.now()}`);
         if (res.ok) {
           const json = await res.json();
           validateAndSetManifest(chapterId, json);
@@ -1979,13 +1979,13 @@ window.RadiologyModule = (function() {
     }
 
     try {
-      const res = await fetch(`chapters/${chapterId}/images.json?t=${Date.now()}`);
+      const res = await fetch(`assets/radiology/${chapterId}/images.json?t=${Date.now()}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
       const json = await res.json();
       validateAndSetManifest(chapterId, json);
     } catch (err) {
       manifestDiagnostics[chapterId] = {
-        file: `chapters/${chapterId}/images.json`,
+        file: `assets/radiology/${chapterId}/images.json`,
         error: err.message,
         expected: 'Valid JSON format matching { chapterId: string, sections: { [sectionId]: Array<{file: string, caption?: string}> } }'
       };
@@ -2064,7 +2064,7 @@ window.RadiologyModule = (function() {
     const previewCutoff = 5;
 
     const cardsHtml = images.map((img, idx) => {
-      const imgPath = `chapters/${chapterId}/images/${img.file}`;
+      const imgPath = `assets/radiology/${chapterId}/images/${img.file}`;
       const hasCaption = Boolean(img.caption && img.caption.trim());
       const altText = hasCaption ? escapeAttr(img.caption) : '';
       const ariaLabel = hasCaption 
@@ -2633,7 +2633,7 @@ window.RadiologyModule = (function() {
       toggleCaptionBtn.style.display = 'none';
     }
 
-    const imgPath = `chapters/${currentChapterId}/images/${imgData.file}`;
+    const imgPath = `assets/radiology/${currentChapterId}/images/${imgData.file}`;
     mainImg.src = imgPath;
     mainImg.alt = hasCaption ? imgData.caption : '';
 
@@ -2646,11 +2646,11 @@ window.RadiologyModule = (function() {
 
     // Preload only adjacent images
     if (idx > 0) {
-      const prevSrc = `chapters/${currentChapterId}/images/${currentImages[idx - 1].file}`;
+      const prevSrc = `assets/radiology/${currentChapterId}/images/${currentImages[idx - 1].file}`;
       const img1 = new Image(); img1.src = prevSrc;
     }
     if (idx < currentImages.length - 1) {
-      const nextSrc = `chapters/${currentChapterId}/images/${currentImages[idx + 1].file}`;
+      const nextSrc = `assets/radiology/${currentChapterId}/images/${currentImages[idx + 1].file}`;
       const img2 = new Image(); img2.src = nextSrc;
     }
   }

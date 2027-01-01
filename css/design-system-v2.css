@@ -1,5 +1,5 @@
 /**
- * MEDICALISM ALBORZ — DESIGN SYSTEM V2
+ * MEDLECTA ALBORZ — DESIGN SYSTEM V2
  * - Unified Swiss Editorial Light Mode (#FAF9F6) & Deep Slate-Indigo Dark Mode (#0b1120)
  * - GPU-friendly scroll & paint performance (zero animated blur(80px) orbs, zero background-attachment: fixed)
  * - Minimalist Navbar, Floating Left Quick-Dock, GPU scaleX reading progress bar
@@ -888,7 +888,7 @@ dialog.v2-settings-dialog.is-visible .v2-settings-sheet {
 .v2-settings-section-label {
   font-size: 11.5px;
   font-weight: 800;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1182,4 +1182,176 @@ dialog.v2-settings-dialog.is-visible .v2-settings-sheet {
 @keyframes v2ToastIn {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================================================
+   7. MEDLECTA V2.7 CROSS-COURSE VISUAL UNIFICATION LAYER
+   ========================================================================== */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.v2-home-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  text-decoration: none;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.v2-home-btn:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  background: var(--bg-surface-hover);
+}
+
+/* Unify legacy course header buttons & search trigger with V2.7 .v2-header */
+.app-header .btn-icon,
+.app-header .mobile-nav-toggle,
+.app-header .search-trigger-btn {
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.app-header .btn-icon,
+.app-header .mobile-nav-toggle {
+  min-width: 36px;
+}
+
+.app-header .btn-icon:hover,
+.app-header .mobile-nav-toggle:hover,
+.app-header .search-trigger-btn:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  background: var(--bg-surface-hover);
+}
+
+.app-header .btn-exam-cram-toggle {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--state-warning-border);
+  background: var(--state-warning-bg);
+  color: var(--state-warning);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.app-header .btn-exam-cram-toggle.is-active {
+  background: var(--state-warning);
+  color: #ffffff;
+  border-color: var(--state-warning);
+  box-shadow: none;
+}
+
+.app-header .btn-exam-cram-toggle.is-active .cram-bolt-icon {
+  fill: #ffffff;
+  stroke: #ffffff;
+}
+
+@media (max-width: 560px) {
+  .v2-home-btn,
+  .app-header .btn-icon,
+  .app-header .mobile-nav-toggle {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+  }
+}
+
+/* Unify legacy sidebar, progress bar & drawer with V2.7 .v2-sidebar */
+.app-sidebar {
+  background-color: var(--bg-sidebar);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: var(--v2-card-shadow);
+}
+
+.app-sidebar .sidebar-header {
+  background-color: var(--bg-surface-secondary);
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.sidebar-study-progress-widget .progress-widget-fill {
+  background: linear-gradient(90deg, var(--accent-sky), var(--accent-primary));
+}
+
+.nav-chapter-header.is-active,
+.nav-chapter-item.is-active > .nav-chapter-btn {
+  background: var(--bg-surface);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  box-shadow: var(--v2-teal-glow);
+}
+
+.mobile-drawer {
+  background-color: var(--bg-surface);
+  border-inline-start: 1px solid var(--border-subtle);
+}
+
+.mobile-drawer .drawer-header {
+  background-color: var(--bg-surface-secondary);
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+/* Unify reading cards, LTR medical terms & dark-mode surfaces */
+.chapter-hero,
+.study-section,
+.chapter-quiz-crosslink-card {
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: var(--v2-card-shadow);
+}
+
+.chapter-nav-card {
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  box-shadow: var(--v2-card-shadow);
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+
+.chapter-nav-card:hover {
+  border-color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+.ltr-term,
+bdi,
+.latin-title,
+.chapter-latin-title {
+  font-family: 'Google Sans', var(--font-current);
+}
+
+html[data-theme="dark"] .chapter-hero,
+html[data-theme="dark"] .study-section,
+html[data-theme="dark"] .chapter-nav-card,
+html[data-theme="dark"] .chapter-quiz-crosslink-card,
+html[data-theme="dark"] .quiz-card,
+html[data-theme="dark"] .chapter-card,
+html[data-theme="dark"] .pmp-hero-banner,
+html[data-theme="dark"] .mode {
+  background-color: var(--bg-surface);
+  border-color: var(--border-subtle);
+}
+
+html[data-theme="dark"] table.clinical-table thead th,
+html[data-theme="dark"] table.data-table thead th {
+  background-color: var(--bg-surface-elevated);
+  border-color: var(--border-default);
+}
+
+html[data-theme="dark"] table.clinical-table td,
+html[data-theme="dark"] table.data-table td {
+  border-color: var(--border-subtle);
 }

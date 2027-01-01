@@ -1,5 +1,5 @@
 /**
- * MEDICALISM ALBORZ — EXPERIMENTAL DIRECT BRUSH HIGHLIGHTER
+ * MEDLECTA ALBORZ — EXPERIMENTAL DIRECT BRUSH HIGHLIGHTER
  * Lazy-loaded only when Brush Mode (حالت ماژیک مستقیم) is enabled on study pages.
  * Suppresses native OS/browser selection popups cleanly while supporting:
  *  - Mouse & Stylus drag highlighting via caretRangeFromPoint / caretPositionFromPoint
@@ -895,4 +895,5 @@
     getTool: function () { return activeTool; },
     isActive: function () { return isActive; }
   };
+  window.MedlectaBrushEngine = window.MedicalismBrushEngine;
 })();

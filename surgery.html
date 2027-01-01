@@ -14,18 +14,26 @@
         document.documentElement.setAttribute('data-theme', resolved);
         var s = parseFloat(localStorage.getItem('med_font_scale'));
         if (!isNaN(s) && s >= 0.8 && s <= 1.4) document.documentElement.style.setProperty('--font-scale', String(s));
+        if (localStorage.getItem('med_reduced_motion') === 'true') document.documentElement.classList.add('v2-reduced-motion');
       } catch (e) {}
     })();
   </script>
-  <title>جراحی جنرال (رفرنس لارنس) | مدیکالیسم البرز</title>
+  <title>جراحی جنرال (رفرنس لارنس) | مدلکتا البرز</title>
   <meta name="description" content="سامانه جامع آموزش و یادگیری جراحی جنرال بر اساس رفرنس مصوب لارنس (Lawrence's Essentials of General Surgery) ویژه دانشجویان دانشگاه علوم پزشکی البرز (ABZUMS)">
   <meta name="theme-color" content="#e11d48">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e11d48'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='%23fff' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
 
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
+  <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  </noscript>
 
   <link rel="stylesheet" href="./css/tokens.css?v=20261121">
   <link rel="stylesheet" href="./css/base.css?v=20261121">
@@ -34,7 +42,7 @@
   <link rel="stylesheet" href="./css/medical-widgets.css?v=20261121">
   <link rel="stylesheet" href="./css/dark-theme.css?v=20261121">
   <link rel="stylesheet" href="./css/exam.css?v=20261121">
-  <link rel="stylesheet" href="./css/design-system-v2.css?v=20261121d">
+  <link rel="stylesheet" href="./css/design-system-v2.css?v=20270101d">
   <link rel="stylesheet" href="./css/print.css?v=20261121" media="print">
 </head>
 <body>
@@ -50,7 +58,11 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
         </button>
 
-        <a href="./index.html" class="header-brand" title="بازگشت به صفحه اصلی مدیکالیسم البرز" aria-label="بازگشت به صفحه اصلی پورتال مدیکالیسم">
+        <a href="./index.html" class="v2-home-btn" title="بازگشت به خانه مدلکتا" aria-label="بازگشت به خانه">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </a>
+
+        <a href="./index.html" class="header-brand" title="بازگشت به صفحه اصلی مدلکتا البرز" aria-label="بازگشت به صفحه اصلی پورتال مدلکتا">
           <div class="brand-icon-wrapper" style="background:linear-gradient(135deg,#e11d48 0%,#be123c 100%);">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
           </div>
@@ -59,7 +71,7 @@
               <span class="brand-title">جراحی جنرال (لارنس)</span>
               <span style="font-size:10px;font-weight:700;color:#e11d48;background:rgba(225,29,72,0.12);padding:1px 6px;border-radius:var(--radius-full);border:1px solid rgba(225,29,72,0.28);">البرز</span>
             </div>
-            <span class="brand-subtitle">سامانه جامع آموزش علوم پزشکی مدیکالیسم (ABZUMS)</span>
+            <span class="brand-subtitle">سامانه جامع آموزش علوم پزشکی مدلکتا (ABZUMS)</span>
           </div>
         </a>
       </div>
@@ -136,7 +148,7 @@
   <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
   <aside class="mobile-drawer" id="mobileDrawer" aria-label="منوی ناوبری موبایل" aria-hidden="true">
     <div class="drawer-header">
-      <a href="./index.html" class="sidebar-title" style="text-decoration:none;" title="بازگشت به صفحه اصلی مدیکالیسم">
+      <a href="./index.html" class="sidebar-title" style="text-decoration:none;" title="بازگشت به صفحه اصلی مدلکتا">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
         <span>جراحی جنرال (لارنس)</span>
       </a>
@@ -232,7 +244,7 @@
 
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="./js/universal-shell.js?v=20261203b"></script>
+  <script src="./js/universal-shell.js?v=20270101b"></script>
   <script src="./js/surgery-loader.js?v=20261114"></script>
   <script src="./js/surgery-index.js?v=20261114"></script>
   <script>
@@ -247,10 +259,10 @@
   </script>
   <script src="./js/state.js?v=20261114"></script>
   <script src="./js/surgery-renderer.js?v=20261121"></script>
-  <script src="./js/navigation.js?v=20261121"></script>
-  <script src="./js/search.js?v=20261114"></script>
-  <script src="./js/study-features.js?v=20261203b"></script>
+  <script src="./js/navigation.js?v=20270101d"></script>
+  <script src="./js/search.js?v=20270101d"></script>
+  <script src="./js/study-features.js?v=20270101b"></script>
   <script src="./js/router.js?v=20261114"></script>
-  <script src="./js/app.js?v=20261114"></script>
+  <script src="./js/app.js?v=20270101d"></script>
 </body>
 </html>

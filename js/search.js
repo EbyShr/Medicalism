@@ -148,15 +148,23 @@ window.AppSearch = {
         
         // Extract text from DOM if mounted, or from already-cached chapter, or lightweight index metadata
         let rawBody = '';
+        let hasFullBody = false;
         const secEl = document.getElementById(sec.id);
         if (secEl) {
           rawBody = secEl.innerText || '';
+          hasFullBody = true;
+        } else if (window.__CHAPTER_CHUNK_CACHE && window.__CHAPTER_CHUNK_CACHE[ch.id]) {
+          const cachedCh = window.__CHAPTER_CHUNK_CACHE[ch.id];
+          const cachedSec = Array.isArray(cachedCh.sections) ? cachedCh.sections.find(s => s.id === sec.id) : null;
+          rawBody = cachedSec ? (cachedSec.contentHtml || '').replace(/<[^>]+>/g, ' ') : '';
+          hasFullBody = Boolean(rawBody);
         } else if (window.__SURGERY_CACHE && window.__SURGERY_CACHE[ch.id]) {
           const cachedCh = window.__SURGERY_CACHE[ch.id];
           const cachedSec = Array.isArray(cachedCh.sections) ? cachedCh.sections.find(s => s.id === sec.id) : null;
           rawBody = cachedSec ? (cachedSec.contentHtml || '').replace(/<[^>]+>/g, ' ') : '';
+          hasFullBody = Boolean(rawBody);
         } else {
-          rawBody = (sec.badge || '') + ' ' + (ch.title || '');
+          rawBody = (sec.searchKeywords || '') + ' ' + (sec.badge || '') + ' ' + (ch.title || '');
         }
 
         // Include radiology image captions in search index
@@ -210,13 +218,14 @@ window.AppSearch = {
         }
 
         if (matchesAll) {
+          const displayBody = hasFullBody ? rawBody : (sec.summary || sec.title || ch.title || '');
           results.push({
             chapterId: ch.id,
             chapterNumber: ch.number,
             sectionId: sec.id,
             title: sec.title,
             latinTitle: sec.latinTitle,
-            rawBody: (matchedImageCaption ? `[کلیشه تصویربرداری شماره ${matchedImageIndex + 1}: ${matchedImageCaption}] ` : '') + (rawBody || sec.summary || ''),
+            rawBody: (matchedImageCaption ? `[کلیشه تصویربرداری شماره ${matchedImageIndex + 1}: ${matchedImageCaption}] ` : '') + (displayBody || ''),
             isImageHit: Boolean(matchedImageCaption),
             matchedImageIndex,
             score

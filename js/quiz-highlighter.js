@@ -1,5 +1,5 @@
 /**
- * MEDICALISM ALBORZ — QUIZ PERSISTENT TEXT HIGHLIGHTER
+ * MEDLECTA ALBORZ — QUIZ PERSISTENT TEXT HIGHLIGHTER
  * Enables 4-color offline text highlighting in Question Stem, Answer Options,
  * and Explanation boxes across study/exam/review views using dedicated
  * localStorage key `medicalism_quiz_highlights_v1` (never touches `medicalism_highlights_v1`).

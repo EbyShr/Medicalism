@@ -6,7 +6,7 @@
 window.EXAM_QUESTIONS_DATA = [
   {
     "questionId": "q1",
-    "image": "./chapters/rad-exam/images/q1.png",
+    "image": "./assets/radiology/rad-exam/images/q1.png",
     "prompt": "کدام مورد محتمل‌ترین تشخیص زمینه‌ای است؟",
     "options": [
       {
@@ -51,7 +51,7 @@ window.EXAM_QUESTIONS_DATA = [
   },
   {
     "questionId": "q2",
-    "image": "./chapters/rad-exam/images/q2.png",
+    "image": "./assets/radiology/rad-exam/images/q2.png",
     "prompt": "در رادیوگرافی ساده شکم، علت نواحی رادیواوپک بسیار متراکم در مسیر کولون نزولی و سیگموئید کدام است؟",
     "options": [
       {
@@ -96,7 +96,7 @@ window.EXAM_QUESTIONS_DATA = [
   },
   {
     "questionId": "q3",
-    "image": "./chapters/rad-exam/images/q3.png",
+    "image": "./assets/radiology/rad-exam/images/q3.png",
     "prompt": "در تصویر اوروگرافی وریدی (IVU)، کدام مورد محتمل‌ترین تشخیص برای موقعیت و وضعیت قرارگیری کلیه چپ بیمار است؟",
     "options": [
       {
@@ -133,7 +133,7 @@ window.EXAM_QUESTIONS_DATA = [
   },
   {
     "questionId": "q4",
-    "image": "./chapters/rad-exam/images/q4.png",
+    "image": "./assets/radiology/rad-exam/images/q4.png",
     "prompt": "با توجه به نمای رادیوگرافی، نوع واکنش پریوستال (Periosteal reaction) و محتمل‌ترین تشخیص کدام است؟",
     "options": [
       {
@@ -170,7 +170,7 @@ window.EXAM_QUESTIONS_DATA = [
   },
   {
     "questionId": "q5",
-    "image": "./chapters/rad-exam/images/q5.png",
+    "image": "./assets/radiology/rad-exam/images/q5.png",
     "prompt": "نوع شکستگی مشاهده‌شده در رادیوگرافی مچ دست این کودک کدام است؟",
     "options": [
       {
@@ -207,7 +207,7 @@ window.EXAM_QUESTIONS_DATA = [
   },
   {
     "questionId": "q6",
-    "image": "./chapters/rad-exam/images/q6.png",
+    "image": "./assets/radiology/rad-exam/images/q6.png",
     "prompt": "نمای زیر در بیمار ترومایی بزرگسال در درجه اول مطرح‌کننده چه نوع شکستگی می‌باشد؟",
     "options": [
       {
@@ -248,7 +248,7 @@ window.EXAM_QUESTIONS_DATA = [
   },
   {
     "questionId": "q7",
-    "image": "./chapters/rad-exam/images/q7.png",
+    "image": "./assets/radiology/rad-exam/images/q7.png",
     "prompt": "با توجه به سی‌تی‌اسکن مغز بدون کنتراست بیمار، کدام یافته پاتولوژیک در تصویر دیده نمی‌شود؟",
     "options": [
       {
@@ -293,7 +293,7 @@ window.EXAM_QUESTIONS_DATA = [
   },
   {
     "questionId": "q8",
-    "image": "./chapters/rad-exam/images/q8.png",
+    "image": "./assets/radiology/rad-exam/images/q8.png",
     "prompt": "کدام مورد تشخیص صحیح است؟",
     "options": [
       {
@@ -337,7 +337,7 @@ window.EXAM_QUESTIONS_DATA = [
   },
   {
     "questionId": "q9",
-    "image": "./chapters/rad-exam/images/q9.png",
+    "image": "./assets/radiology/rad-exam/images/q9.png",
     "prompt": "در سی‌تی‌اسکن بدون کنتراست مغز در این بیمار ترومایی، ضایعه هایپردنس خارج‌محوری در سمت چپ مطرح‌کننده کدام تشخیص است؟",
     "options": [
       {
@@ -433,12 +433,12 @@ window.EXAM_QUESTIONS_DATA = [
     "confidence": "high",
     "explanation": "در کلیشه ساده شکم (KUB)، دانسیته رادیواوپک شاخه‌ای منطبق بر سنگ شاخ‌گوزنی در کلیه چپ به وضوح دیده می‌شود که در گرافی با تزریق (IVU) منجر به ایجاد نقص پرشدگی (Filling defect) در لگنچه و کالیکتازی در کالیس‌های قطب تحتانی شده است. با این حال، هیچ‌گونه اتساعی در مسیر حالب (حالب متسع یا هیدروورتر) مشاهده نمی‌شود.",
     "source": "ai-inferred",
-    "image": "./chapters/rad-exam/images/q11_ivu.png",
+    "image": "./assets/radiology/rad-exam/images/q11_ivu.png",
     "images": [
       {
         "id": "kub",
         "label": "۱. بدون تزریق (KUB)",
-        "image": "./chapters/rad-exam/images/q11_kub.png",
+        "image": "./assets/radiology/rad-exam/images/q11_kub.png",
         "annotations": [
           {
             "type": "box",
@@ -454,7 +454,7 @@ window.EXAM_QUESTIONS_DATA = [
       {
         "id": "ivu",
         "label": "۲. با تزریق (IVU)",
-        "image": "./chapters/rad-exam/images/q11_ivu.png",
+        "image": "./assets/radiology/rad-exam/images/q11_ivu.png",
         "annotations": [
           {
             "type": "box",
@@ -482,7 +482,7 @@ window.EXAM_QUESTIONS_DATA = [
   },
   {
     "questionId": "q12",
-    "image": "./chapters/rad-exam/images/q12.png",
+    "image": "./assets/radiology/rad-exam/images/q12.png",
     "prompt": "با توجه به تصویر رادیوگرافی زیر، نوع نمای گرافی و محتمل‌ترین تشخیص کدام است؟",
     "options": [
       {
@@ -529,7 +529,7 @@ window.EXAM_QUESTIONS_DATA = [
   },
   {
     "questionId": "q13",
-    "image": "./chapters/rad-exam/images/q13.png",
+    "image": "./assets/radiology/rad-exam/images/q13.png",
     "prompt": "با توجه به نمای رادیوگرافی قدامی-خلفی (AP) شانه چپ، کدام مورد محتمل‌ترین تشخیص است؟",
     "options": [
       {
@@ -567,7 +567,7 @@ window.EXAM_QUESTIONS_DATA = [
   },
   {
     "questionId": "q14",
-    "image": "./chapters/rad-exam/images/q14.png",
+    "image": "./assets/radiology/rad-exam/images/q14.png",
     "prompt": "با توجه به گرافی ساده شکم، محتمل‌ترین تشخیص برای این بیمار کدام است؟",
     "options": [
       {
@@ -614,7 +614,7 @@ window.EXAM_QUESTIONS_DATA = [
   },
   {
     "questionId": "q15",
-    "image": "./chapters/rad-exam/images/q15.png",
+    "image": "./assets/radiology/rad-exam/images/q15.png",
     "prompt": "با توجه به نمای گرافی ساده شکم، لوپ‌های متسع مربوط به کدام بخش لوله گوارش بوده و شایع‌ترین علت زمینه‌ای این وضعیت چیست؟",
     "options": [
       {
@@ -652,7 +652,7 @@ window.EXAM_QUESTIONS_DATA = [
   },
   {
     "questionId": "q16",
-    "image": "./chapters/rad-exam/images/q16.png",
+    "image": "./assets/radiology/rad-exam/images/q16.png",
     "prompt": "با توجه به کلیشه سیستواورتروگرافی حین ادرار کردن (VCUG)، درجه (Grade) ریفلاکس وزیکواورترال (VUR) در سمت راست و چپ به ترتیب کدام است؟",
     "options": [
       {
@@ -701,7 +701,7 @@ window.EXAM_QUESTIONS_DATA = [
   },
   {
     "questionId": "q17",
-    "image": "./chapters/rad-exam/images/q17.png",
+    "image": "./assets/radiology/rad-exam/images/q17.png",
     "prompt": "با توجه به سی‌تی‌اسکن مغز، کدام یافته در تصویر دیده نمی‌شود؟",
     "options": [
       {
@@ -747,7 +747,7 @@ window.EXAM_QUESTIONS_DATA = [
   },
   {
     "questionId": "q18",
-    "image": "./chapters/rad-exam/images/q18.png",
+    "image": "./assets/radiology/rad-exam/images/q18.png",
     "prompt": "در رادیوگرافی لترال ستون فقرات گردنی، شکستگی مشاهده‌شده در زائده خاری مهره تحتانی گردنی مطرح‌کننده کدام نوع آسیب است؟",
     "options": [
       {
@@ -786,7 +786,7 @@ window.EXAM_QUESTIONS_DATA = [
   },
   {
     "questionId": "q19",
-    "image": "./chapters/rad-exam/images/q19.png",
+    "image": "./assets/radiology/rad-exam/images/q19.png",
     "prompt": "بر اساس گرافی چه نشانه‌ای مشاهده می‌شود و این نشانه مؤید کدام‌یک از اختلالات زیر می‌باشد؟",
     "options": [
       {
@@ -824,7 +824,7 @@ window.EXAM_QUESTIONS_DATA = [
   },
   {
     "questionId": "q20",
-    "image": "./chapters/rad-exam/images/q20.png",
+    "image": "./assets/radiology/rad-exam/images/q20.png",
     "prompt": "مرد ۴۵ ساله‌ای به دنبال تصادف با موتورسیکلت با تنگی نفس شدید، تاکی‌کاردی و افت فشار خون به اورژانس آورده شده است. با توجه به گرافی، محتمل‌ترین تشخیص کدام است؟",
     "options": [
       {

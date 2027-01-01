@@ -14,18 +14,26 @@
         document.documentElement.setAttribute('data-theme', resolved);
         var s = parseFloat(localStorage.getItem('med_font_scale'));
         if (!isNaN(s) && s >= 0.8 && s <= 1.4) document.documentElement.style.setProperty('--font-scale', String(s));
+        if (localStorage.getItem('med_reduced_motion') === 'true') document.documentElement.classList.add('v2-reduced-motion');
       } catch (e) {}
     })();
   </script>
-  <title>رادیولوژی و تصویربرداری بالینی | مدیکالیسم البرز</title>
-  <meta name="description" content="سامانه تخصصی آموزش و تفسیر کلیشه‌های رادیولوژی بالینی، بیماری‌های مفصلی و تروماهای اسکلتی مدیکالیسم البرز">
+  <title>رادیولوژی و تصویربرداری بالینی | مدلکتا البرز</title>
+  <meta name="description" content="سامانه تخصصی آموزش و تفسیر کلیشه‌های رادیولوژی بالینی، بیماری‌های مفصلی و تروماهای اسکلتی مدلکتا البرز">
   <meta name="theme-color" content="#0ea5e9">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230ea5e9'/%3E%3Ccircle cx='16' cy='16' r='6' stroke='%23fff' stroke-width='3' fill='none'/%3E%3C/svg%3E">
 
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
+  <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  </noscript>
 
   <link rel="stylesheet" href="./css/tokens.css?v=20261121">
   <link rel="stylesheet" href="./css/base.css?v=20261121">
@@ -34,7 +42,7 @@
   <link rel="stylesheet" href="./css/dark-theme.css?v=20261121">
   <link rel="stylesheet" href="./css/radiology.css?v=20261121">
   <link rel="stylesheet" href="./css/exam.css?v=20261121">
-  <link rel="stylesheet" href="./css/design-system-v2.css?v=20261121d">
+  <link rel="stylesheet" href="./css/design-system-v2.css?v=20270101d">
   <link rel="stylesheet" href="./css/print.css?v=20261121" media="print">
 </head>
 <body>
@@ -49,7 +57,11 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
         </button>
 
-        <a href="./index.html" class="header-brand" title="بازگشت به صفحه اصلی مدیکالیسم البرز" aria-label="بازگشت به صفحه اصلی پورتال مدیکالیسم">
+        <a href="./index.html" class="v2-home-btn" title="بازگشت به خانه مدلکتا" aria-label="بازگشت به خانه">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </a>
+
+        <a href="./index.html" class="header-brand" title="بازگشت به صفحه اصلی مدلکتا البرز" aria-label="بازگشت به صفحه اصلی پورتال مدلکتا">
           <div class="brand-icon-wrapper" style="background:linear-gradient(135deg,#0ea5e9 0%,#0284c7 100%);">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
           </div>
@@ -58,7 +70,7 @@
               <span class="brand-title">رادیولوژی و تصویربرداری بالینی</span>
               <span style="font-size:10px;font-weight:700;color:#0ea5e9;background:rgba(14,165,233,0.12);padding:1px 6px;border-radius:var(--radius-full);border:1px solid rgba(14,165,233,0.28);">البرز</span>
             </div>
-            <span class="brand-subtitle">سامانه جامع آموزش علوم پزشکی مدیکالیسم (ABZUMS)</span>
+            <span class="brand-subtitle">سامانه جامع آموزش علوم پزشکی مدلکتا (ABZUMS)</span>
           </div>
         </a>
       </div>
@@ -112,6 +124,11 @@
           </div>
         </div>
 
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 12px;border-block-end:1px solid var(--border-subtle);">
+          <a href="./radiology.html#rad-exam" style="display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 8px;border-radius:8px;border:1px solid rgba(14,165,233,0.28);background:rgba(14,165,233,0.08);color:#0ea5e9;text-decoration:none;font-size:11.5px;font-weight:700;">🩻 آزمون تصویری</a>
+          <a href="./quiz.html" style="display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-surface-secondary);color:var(--text-primary);text-decoration:none;font-size:11.5px;font-weight:700;">📝 بانک سوالات</a>
+        </div>
+
         <nav class="sidebar-scroll-container">
           <ul class="nav-tree" id="desktopNavTree"></ul>
         </nav>
@@ -125,7 +142,7 @@
   <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
   <aside class="mobile-drawer" id="mobileDrawer" aria-label="منوی ناوبری موبایل" aria-hidden="true">
     <div class="drawer-header">
-      <a href="./index.html" class="sidebar-title" style="text-decoration:none;" title="بازگشت به صفحه اصلی مدیکالیسم">
+      <a href="./index.html" class="sidebar-title" style="text-decoration:none;" title="بازگشت به صفحه اصلی مدلکتا">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
         <span>رادیولوژی و تصویربرداری بالینی</span>
       </a>
@@ -144,12 +161,15 @@
         </button>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-block-end:var(--space-4);">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-block-end:var(--space-4);">
         <button type="button" class="btn-highlight-action" id="mobileHighlightsBtn" style="justify-content:center;padding:10px 8px;font-size:12px;font-weight:800;border-radius:var(--radius-md);background:var(--bg-surface);border:1px solid var(--border-default);">
           <span>🖍️ هایلایت‌ها</span>
           <span id="mobileHighlightsCountBadge" style="display:none;font-size:10px;background:#f59e0b;color:#fff;padding:1px 6px;border-radius:var(--radius-full);">۰</span>
         </button>
-        <a href="./quiz.html" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;background:rgba(14,165,233,0.1);border:1px solid rgba(14,165,233,0.3);border-radius:var(--radius-md);text-decoration:none;color:#0ea5e9;font-weight:800;font-size:12px;">
+        <a href="./radiology.html#rad-exam" style="display:flex;align-items:center;justify-content:center;gap:4px;padding:10px 6px;background:rgba(14,165,233,0.1);border:1px solid rgba(14,165,233,0.3);border-radius:var(--radius-md);text-decoration:none;color:#0ea5e9;font-weight:800;font-size:11.5px;">
+          <span>🩻 آزمون تصویری</span>
+        </a>
+        <a href="./quiz.html" style="display:flex;align-items:center;justify-content:center;gap:4px;padding:10px 6px;background:var(--bg-surface-secondary);border:1px solid var(--border-subtle);border-radius:var(--radius-md);text-decoration:none;color:var(--text-primary);font-weight:800;font-size:11.5px;">
           <span>📝 بانک سوالات</span>
         </a>
       </div>
@@ -216,19 +236,28 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Removed unused medical-widgets.css (139 KB) -->
-  <script src="./js/universal-shell.js?v=20261203b"></script>
-  <script src="./js/data/radiology-registry.js?v=20261114"></script>
+  <script src="./js/universal-shell.js?v=20270101b"></script>
+  <script src="./js/legacy-chunk-loader.js?v=20270101d"></script>
+  <script src="./data/radiology/index.js?v=20270101d"></script>
   <script>
+    window.RADIOLOGY_REGISTRY = Array.isArray(window.RADIOLOGY_INDEX) ? window.RADIOLOGY_INDEX : [];
     window.ACTIVE_REGISTRY = window.RADIOLOGY_REGISTRY;
+    if (window.ChapterChunkLoader && window.ACTIVE_REGISTRY.length > 0) {
+      var _initCh = window.ChapterChunkLoader.resolveChapterFromHash(window.location.hash);
+      if (!_initCh) {
+        try { _initCh = localStorage.getItem('med_active_chapter'); } catch (e) {}
+      }
+      window.ChapterChunkLoader.loadChapter(_initCh || window.ACTIVE_REGISTRY[0].id, function () {});
+    }
   </script>
   <script src="./js/state.js?v=20261114"></script>
-  <script src="./js/radiology.js?v=20261114"></script>
-  <script src="./js/exam.js?v=20261114"></script>
-  <script src="./js/components.js?v=20261114"></script>
-  <script src="./js/navigation.js?v=20261121"></script>
-  <script src="./js/search.js?v=20261114"></script>
-  <script src="./js/study-features.js?v=20261203b"></script>
+  <script src="./js/radiology.js?v=20270101b"></script>
+  <script src="./js/exam.js?v=20270101b"></script>
+  <script src="./js/legacy-renderer.js?v=20270101d"></script>
+  <script src="./js/navigation.js?v=20270101d"></script>
+  <script src="./js/search.js?v=20270101d"></script>
+  <script src="./js/study-features.js?v=20270101b"></script>
   <script src="./js/router.js?v=20261114"></script>
-  <script src="./js/app.js?v=20261114"></script>
+  <script src="./js/app.js?v=20270101d"></script>
 </body>
 </html>

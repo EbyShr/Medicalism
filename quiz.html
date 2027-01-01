@@ -14,35 +14,43 @@
         document.documentElement.setAttribute('data-theme', resolved);
         var s = parseFloat(localStorage.getItem('med_font_scale'));
         if (!isNaN(s) && s >= 0.8 && s <= 1.4) document.documentElement.style.setProperty('--font-scale', String(s));
+        if (localStorage.getItem('med_reduced_motion') === 'true') document.documentElement.classList.add('v2-reduced-motion');
       } catch (e) {}
     })();
   </script>
-  <title>آزمون و بانک سوالات بالینی | مدیکالیسم البرز</title>
-  <meta name="description" content="سامانه هوشمند آزمون و بانک سوالات پزشکی و بالینی مدیکالیسم البرز، دارای حالت آموزشی، شبیه‌ساز آزمون، کارنامه و پاسخنامه تشریحی.">
+  <title>آزمون و بانک سوالات بالینی | مدلکتا البرز</title>
+  <meta name="description" content="سامانه هوشمند آزمون و بانک سوالات پزشکی و بالینی مدلکتا البرز، دارای حالت آموزشی، شبیه‌ساز آزمون، کارنامه و پاسخنامه تشریحی.">
   <meta name="theme-color" content="#0d9488">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23059669'/%3E%3Cpath d='M9 17l5 5 10-11' stroke='%23fff' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
+  <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  </noscript>
 
-  <link rel="stylesheet" href="./css/quiz.css?v=20261228c">
-  <link rel="stylesheet" href="./css/design-system-v2.css?v=20261121">
+  <link rel="stylesheet" href="./css/quiz.css?v=20270101b">
+  <link rel="stylesheet" href="./css/design-system-v2.css?v=20270101d">
 </head>
 <body class="portal-page quiz-page">
 
   <!-- Minimalist Sticky Top Navbar -->
   <header class="portal-header">
     <div class="portal-container portal-header-inner">
-      <a href="./index.html" class="portal-brand" aria-label="مدیکالیسم البرز صفحه اصلی">
+      <a href="./index.html" class="portal-brand" aria-label="مدلکتا البرز صفحه اصلی">
         <div class="portal-brand-icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
           </svg>
         </div>
         <div style="display:flex;align-items:baseline;gap:4px;">
-          <span class="portal-brand-title">مدیکالیسم</span>
+          <span class="portal-brand-title">مدلکتا</span>
           <span class="quiz-brand-badge">آزمون و بانک سوال</span>
         </div>
       </a>
@@ -66,7 +74,19 @@
                 </div>
                 <div style="flex:1;">
                   <div class="dropdown-course-title">زنان و زایمان (بکمن و لینگ ویرایش ۹)</div>
-                  <div class="dropdown-course-meta">موتور V2 نیتیو • آماده مطالعه</div>
+                  <div class="dropdown-course-meta">۵۰ فصل کامل • موتور V2 نیتیو</div>
+                </div>
+              </div>
+            </a>
+
+            <a href="./demography.html" class="dropdown-course-card">
+              <div class="dropdown-course-header">
+                <div class="dropdown-course-icon-active" style="background:rgba(217,119,6,0.14);color:#d97706;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                </div>
+                <div style="flex:1;">
+                  <div class="dropdown-course-title">اصول جمعیت‌شناسی</div>
+                  <div class="dropdown-course-meta">۱۷ فصل جامع • موتور V2 نیتیو</div>
                 </div>
               </div>
             </a>
@@ -78,7 +98,7 @@
                 </div>
                 <div style="flex:1;">
                   <div class="dropdown-course-title">جراحی جنرال (رفرنس لارنس)</div>
-                  <div class="dropdown-course-meta">۲۲ فصل جامع لارنس • آماده مطالعه</div>
+                  <div class="dropdown-course-meta">۲۲ فصل لارنس + راهنمای OSCE</div>
                 </div>
               </div>
             </a>
@@ -102,7 +122,19 @@
                 </div>
                 <div style="flex:1;">
                   <div class="dropdown-course-title">رادیولوژی و تصویربرداری بالینی</div>
-                  <div class="dropdown-course-meta">۴ فصل جامع • آماده مطالعه</div>
+                  <div class="dropdown-course-meta">۴ فصل جامع • ۴۹۵ کلیشه</div>
+                </div>
+              </div>
+            </a>
+
+            <a href="./pmp-exam.html" class="dropdown-course-card">
+              <div class="dropdown-course-header">
+                <div class="dropdown-course-icon-active" style="background:rgba(79,70,229,0.14);color:#4f46e5;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                </div>
+                <div style="flex:1;">
+                  <div class="dropdown-course-title">شبیه‌ساز آزمون PMP جراحی</div>
+                  <div class="dropdown-course-meta">۴۶ کیس بالینی • ۱۰۰ مرحله تصمیم‌گیری</div>
                 </div>
               </div>
             </a>
@@ -132,7 +164,7 @@
       <div class="quiz-hub-hero">
         <span class="quiz-hub-hero-badge">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-          <span>سامانه هوشمند خودارزیابی بالینی مدیکالیسم</span>
+          <span>سامانه هوشمند خودارزیابی بالینی مدلکتا</span>
         </span>
         <h1 class="quiz-hub-title">بانک جامع آزمون، تست و سوالات تحلیلی پزشکی</h1>
         <p class="quiz-hub-subtitle">
@@ -432,9 +464,9 @@
   </div>
 
   <!-- On-Demand Lazy Quiz Scripts (< 350 KB total static payload; 37 banks load ONLY when opened!) -->
-  <script src="./js/universal-shell.js?v=20261130e"></script>
+  <script src="./js/universal-shell.js?v=20270101b"></script>
   <script src="./js/data/quiz-registry.js?v=20261228d"></script>
-  <script src="./js/quiz-highlighter.js?v=20261228c"></script>
+  <script src="./js/quiz-highlighter.js?v=20270101b"></script>
   <script src="./js/quiz-engine.js?v=20261228c"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {

@@ -1806,7 +1806,7 @@ window.StudyFeatures = {
     let contentHtml = `
       <div style="direction: rtl; font-family: Tahoma, Vazirmatn, sans-serif; padding: 24px; color: #1e293b;">
         <header style="border-bottom: 2px solid #0284c7; padding-bottom: 12px; margin-bottom: 20px;">
-          <h1 style="font-size: 20px; color: #0284c7; margin: 0 0 6px 0;">مدیکالیسم البرز — چکیده و خلاصه هایلایت‌های درسی</h1>
+          <h1 style="font-size: 20px; color: #0284c7; margin: 0 0 6px 0;">مدلکتا البرز — چکیده و خلاصه هایلایت‌های درسی</h1>
           <p style="font-size: 12px; color: #64748b; margin: 0;">مجموع ${this.toPersianDigits(highlights.length)} مورد هایلایت کلیدی استخراج‌شده برای مرور سریع و شب امتحان</p>
         </header>
     `;
@@ -1841,7 +1841,7 @@ window.StudyFeatures = {
         <html lang="fa" dir="rtl">
         <head>
           <meta charset="UTF-8">
-          <title>خلاصه هایلایت‌ها | مدیکالیسم</title>
+          <title>خلاصه هایلایت‌ها | مدلکتا</title>
           <style>
             @media print { body { padding: 0; } }
           </style>

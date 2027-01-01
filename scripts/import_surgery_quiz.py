@@ -25,7 +25,7 @@ if hasattr(sys.stdout, 'reconfigure'):
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_QUIZZES_DIR = os.path.join(BASE_DIR, "data", "quizzes")
-SURGERY_QUIZZES_MD_DIR = os.path.join(BASE_DIR, "data", "surgery_quizzes")
+SURGERY_QUIZZES_MD_DIR = os.path.join(BASE_DIR, "content", "quizzes", "surgery")
 QUIZ_REGISTRY_JS_PATH = os.path.join(BASE_DIR, "js", "data", "quiz-registry.js")
 QUIZ_HTML_PATH = os.path.join(BASE_DIR, "quiz.html")
 SURGERY_MANIFEST_PATH = os.path.join(DATA_QUIZZES_DIR, "surgery_manifest.json")
@@ -660,7 +660,7 @@ def main():
             if f.endswith('.md'):
                 process_file(os.path.join(target_path, f), shuffle_options=shuffle)
     else:
-        # Default: process all files in data/surgery_quizzes/
+        # Default: process all files in content/quizzes/surgery/
         if os.path.exists(SURGERY_QUIZZES_MD_DIR):
             md_files = [f for f in sorted(os.listdir(SURGERY_QUIZZES_MD_DIR)) if f.endswith('.md')]
             if md_files:

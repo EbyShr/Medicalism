@@ -1,5 +1,5 @@
 /**
- * MEDICALISM ALBORZ — V2 NATIVE COURSE ENGINE
+ * MEDLECTA ALBORZ — V2 NATIVE COURSE ENGINE
  * Universal zero-regex renderer & study workspace for medicalism.chapter.v2 courses.
  * Supports all 10 semantic blocks, dynamic chapter chunking (<100KB),
  * smart Cram Mode gating, and 100% Offline Highlighter compatibility.

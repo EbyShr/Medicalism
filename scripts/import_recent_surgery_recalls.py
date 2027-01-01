@@ -11,7 +11,7 @@ import re
 import sys
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCE_MD = os.path.join(BASE_DIR, "Exam F.md")
+SOURCE_MD = os.path.join(BASE_DIR, "content", "quizzes", "surgery", "Exam F.md")
 OUTPUT_JSON = os.path.join(BASE_DIR, "data", "quizzes", "surgery_recent_recalls_quiz.json")
 OUTPUT_JS = os.path.join(BASE_DIR, "data", "quizzes", "surgery_recent_recalls_data.js")
 

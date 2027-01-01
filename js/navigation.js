@@ -449,7 +449,14 @@ window.AppNavigation = {
       window.appState.setActiveChapter(targetChapter.id);
     }
 
-    if (window.SurgeryLoader && targetChapter && (!window.__SURGERY_CACHE || !window.__SURGERY_CACHE[targetChapter.id])) {
+    const chunkLoader = window.ChapterChunkLoader || window.SurgeryLoader;
+    const isAlreadyLoaded = !chunkLoader
+      ? true
+      : (typeof chunkLoader.isCached === 'function'
+          ? chunkLoader.isCached(targetChapter.id)
+          : Boolean(window.__SURGERY_CACHE && window.__SURGERY_CACHE[targetChapter.id]));
+
+    if (chunkLoader && targetChapter && !isAlreadyLoaded) {
       const onRendered = (e) => {
         if (e && e.detail && e.detail.chapterId === targetChapter.id) {
           window.removeEventListener('chapterRendered', onRendered);

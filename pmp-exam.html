@@ -14,31 +14,39 @@
         document.documentElement.setAttribute('data-theme', resolved);
         var s = parseFloat(localStorage.getItem('med_font_scale'));
         if (!isNaN(s) && s >= 0.8 && s <= 1.4) document.documentElement.style.setProperty('--font-scale', String(s));
+        if (localStorage.getItem('med_reduced_motion') === 'true') document.documentElement.classList.add('v2-reduced-motion');
       } catch (e) {}
     })();
   </script>
-  <title>شبیه‌ساز آزمون PMP جراحی | مدیکالیسم البرز</title>
+  <title>شبیه‌ساز آزمون PMP جراحی | مدلکتا البرز</title>
   <meta name="description" content="شبیه‌ساز جامع مدیریت مرحله‌ای بیمار (PMP) و کیس‌های بالینی جراحی جنرال ویژه دانشجویان پزشکی">
   <meta name="theme-color" content="#0d9488">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='%23fff' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
 
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
+  <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  </noscript>
 
   <link rel="stylesheet" href="./css/tokens.css?v=20261121">
   <link rel="stylesheet" href="./css/base.css?v=20261121">
   <link rel="stylesheet" href="./css/layout.css?v=20261121">
   <link rel="stylesheet" href="./css/components.css?v=20261121">
   <link rel="stylesheet" href="./css/dark-theme.css?v=20261121">
-  <link rel="stylesheet" href="./css/pmp-exam.css?v=20261121">
-  <link rel="stylesheet" href="./css/design-system-v2.css?v=20261121">
+  <link rel="stylesheet" href="./css/pmp-exam.css?v=20270101b">
+  <link rel="stylesheet" href="./css/design-system-v2.css?v=20270101d">
 </head>
 <body class="pmp-page">
   <header class="app-header pmp-app-header">
     <div style="display:flex;align-items:center;gap:var(--space-3);min-width:0;">
-      <a href="./index.html" class="header-brand" title="بازگشت به صفحه اصلی مدیکالیسم البرز" aria-label="بازگشت به صفحه اصلی مدیکالیسم البرز">
+      <a href="./index.html" class="header-brand" title="بازگشت به صفحه اصلی مدلکتا البرز" aria-label="بازگشت به صفحه اصلی مدلکتا البرز">
         <div class="brand-icon-wrapper" style="background:linear-gradient(135deg,#0f766e 0%,#0d9488 100%);">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line><path d="M6 10h3l2-3 2 6 2-3h3"></path></svg>
         </div>
@@ -53,8 +61,8 @@
     </div>
 
     <div class="header-actions pmp-header-actions">
-      <nav class="pmp-nav-links" aria-label="ناوبری سریع مدیکالیسم">
-        <a href="./index.html" class="pmp-nav-pill" title="صفحه اصلی مدیکالیسم">🏠 <span class="pmp-nav-label">صفحه اصلی</span></a>
+      <nav class="pmp-nav-links" aria-label="ناوبری سریع مدلکتا">
+        <a href="./index.html" class="pmp-nav-pill" title="صفحه اصلی مدلکتا">🏠 <span class="pmp-nav-label">صفحه اصلی</span></a>
         <a href="./surgery.html" class="pmp-nav-pill" title="درسنامه جراحی جنرال">📖 <span class="pmp-nav-label">درسنامه جراحی</span></a>
         <a href="./quiz.html" class="pmp-nav-pill" title="بانک آزمون و تست">📝 <span class="pmp-nav-label">آزمون‌ها</span></a>
       </nav>
@@ -70,9 +78,9 @@
     <div style="padding:2rem;text-align:center;color:var(--text-muted);">در حال راه‌اندازی شبیه‌ساز PMP...</div>
   </div>
 
-  <script src="./js/universal-shell.js?v=20261130e"></script>
+  <script src="./js/universal-shell.js?v=20270101b"></script>
   <script src="./js/pmp-exam-index.js?v=20261115"></script>
-  <script src="./js/pmp-loader.js?v=20261115"></script>
-  <script src="./js/pmp-engine.js?v=20261121"></script>
+  <script src="./js/pmp-loader.js?v=20270101b"></script>
+  <script src="./js/pmp-engine.js?v=20270101b"></script>
 </body>
 </html>

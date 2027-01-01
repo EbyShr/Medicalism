@@ -1,5 +1,5 @@
 /**
- * MEDICALISM ALBORZ — GOODNOTES INK & HANDWRITTEN NOTES LABS (ISOLATED MODULE)
+ * MEDLECTA ALBORZ — GOODNOTES INK & HANDWRITTEN NOTES LABS (ISOLATED MODULE)
  * Self-contained opt-in vector handwriting & dotted sketchpad system.
  * Storage strictly isolated to `medicalism_ink_labs_v1` (never touches `medicalism_highlights_v1`).
  */
@@ -858,4 +858,5 @@
     refresh: mountCurrentChapter,
     isEnabled: function () { return enabled; }
   };
+  window.MedlectaInkLabs = window.MedicalismInkLabs;
 })();

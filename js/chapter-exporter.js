@@ -1,5 +1,5 @@
 /**
- * MEDICALISM ALBORZ — SELF-CONTAINED OFFLINE CHAPTER EXPORTER
+ * MEDLECTA ALBORZ — SELF-CONTAINED OFFLINE CHAPTER EXPORTER
  * Generates a clean, museum-grade, 100% offline HTML snapshot of the active chapter
  * preserving <mark class="user-highlight"> highlights, Ink Labs SVG overlays & dotted
  * sketchpads, tables, callouts, accordions, interactive timelines, and scoring tables.
@@ -514,7 +514,7 @@
     var chapterId = resolveChapterId(root);
     var safeChapterId = sanitizeFilenamePart(chapterId);
     var titleEl = root.querySelector('.v2-chapter-title, .chapter-title, h1');
-    var chapterTitle = (titleEl && titleEl.textContent) ? titleEl.textContent.trim() : (document.title || 'درسنامه مدیکالیسم');
+    var chapterTitle = (titleEl && titleEl.textContent) ? titleEl.textContent.trim() : (document.title || 'درسنامه مدلکتا');
 
     var now = new Date();
     var dateIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
@@ -553,7 +553,7 @@
       '  <meta charset="UTF-8" />\n' +
       '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n' +
       '  <meta name="color-scheme" content="' + escHtml(theme) + '" />\n' +
-      '  <title>' + escHtml(chapterTitle) + ' | نسخه آفلاین مدیکالیسم البرز</title>\n' +
+      '  <title>' + escHtml(chapterTitle) + ' | نسخه آفلاین مدلکتا البرز</title>\n' +
       '  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" media="print" onload="this.media=\'all\'" />\n' +
       '  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media=\'all\'" />\n' +
       '  <noscript>\n' +
@@ -567,7 +567,7 @@
       '  <header class="med-export-bar" role="banner">\n' +
       '    <div class="med-export-meta">\n' +
       '      <div class="med-export-title">' + escHtml(chapterTitle) + '</div>\n' +
-      '      <div class="med-export-sub">نسخه آفلاین مدیکالیسم البرز • ذخیره: ' + escHtml(persianDate) + '</div>\n' +
+      '      <div class="med-export-sub">نسخه آفلاین مدلکتا البرز • ذخیره: ' + escHtml(persianDate) + '</div>\n' +
       '    </div>\n' +
       '    <div class="med-export-controls">\n' +
       '      <button type="button" class="med-exp-btn" id="medExpThemeBtn" aria-label="تغییر تم روشن و تاریک">' + themeBtnLabel + '</button>\n' +
@@ -584,7 +584,7 @@
       '</body>\n' +
       '</html>';
 
-    var filename = 'Medicalism-' + safeChapterId + '-' + dateIso + '.html';
+    var filename = 'Medlecta-' + safeChapterId + '-' + dateIso + '.html';
     var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
@@ -605,4 +605,5 @@
   window.MedicalismChapterExporter = {
     exportCurrentChapterAsHTML: exportCurrentChapterAsHTML
   };
+  window.MedlectaChapterExporter = window.MedicalismChapterExporter;
 })();

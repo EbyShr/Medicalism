@@ -1,12 +1,12 @@
 /**
- * MEDICALISM ALBORZ — UNIVERSAL SHELL V2 & PROFILE SYNC
+ * MEDLECTA ALBORZ — UNIVERSAL SHELL V2 & PROFILE SYNC
  * - Zero-dependency shared controller across ALL pages (index, courses, quiz, pmp, v2 courses)
  * - 3-state Theme Engine (Light / Dark / System) synced via <meta name="color-scheme"> + [data-theme]
  * - Lazy-loaded Font Switcher (Vazirmatn default; Sahel & Shabnam fetched only when selected)
  * - Continuous Font Zoom (80%–140%) across ALL pages
  * - Native top-layer <dialog> Universal Settings & Profile Drawer
  * - GPU-composited Reading Progress Bar (transform: scaleX via --read-progress)
- * - Local JSON Profile Backup/Restore (Merge / Replace) + Cloud Sync hook (window.MedicalismSync)
+ * - Local JSON Profile Backup/Restore (Merge / Replace) + Cloud Sync hook (window.MedlectaSync / MedicalismSync)
  */
 (function () {
   'use strict';
@@ -30,6 +30,7 @@
     'med_font_scale',
     'med_reduced_motion',
     'med_brush_highlight_mode',
+    'med_brush_active_tool',
     'med_ink_labs_enabled',
     'med_ink_palm_rejection',
     'med_ink_scroll_lock',
@@ -40,6 +41,7 @@
     'med_completed_chapters',
     'med_active_chapter',
     'medicalism_highlights_v1',
+    'medicalism_quiz_highlights_v1',
     'pmp1:exam:session',
     'pmp1:practice:session',
     'med_quiz_stats_v2'
@@ -274,7 +276,7 @@
       if (pop) pop.style.display = 'none';
       if (getReadingEl()) {
         if (eng) eng.activate();
-        else loadLazyScript('v2-brush-js', './js/brush-highlighter.js?v=20261121f', function () {
+        else loadLazyScript('v2-brush-js', './js/brush-highlighter.js?v=20270101b', function () {
           if (isBrushMode() && window.MedicalismBrushEngine) window.MedicalismBrushEngine.activate();
         });
       }
@@ -291,11 +293,11 @@
     if (on && getReadingEl()) {
       if (!document.getElementById('v2-ink-labs-css') && document.head) {
         var ln = document.createElement('link');
-        ln.id = 'v2-ink-labs-css'; ln.rel = 'stylesheet'; ln.href = './css/ink-labs.css?v=20261121f';
+        ln.id = 'v2-ink-labs-css'; ln.rel = 'stylesheet'; ln.href = './css/ink-labs.css?v=20270101b';
         document.head.appendChild(ln);
       }
       if (eng) eng.enable();
-      else loadLazyScript('v2-ink-labs-js', './js/ink-labs.js?v=20261121f', function () {
+      else loadLazyScript('v2-ink-labs-js', './js/ink-labs.js?v=20270101b', function () {
         if (isInkLabs() && window.MedicalismInkLabs) window.MedicalismInkLabs.enable();
       });
     } else if (!on && eng) {
@@ -305,7 +307,7 @@
     if (persist) showToast(on ? '✍️ آزمایشگاه قلم و دستخط فعال شد' : 'آزمایشگاه قلم غیرفعال شد');
     return on;
   }
-  function triggerChapterExport(){var e=window.MedicalismChapterExporter;if(e)return e.exportCurrentChapterAsHTML();loadLazyScript('v2-chapter-exporter-js','./js/chapter-exporter.js?v=20261203b',function(){if(window.MedicalismChapterExporter)window.MedicalismChapterExporter.exportCurrentChapterAsHTML();});}
+  function triggerChapterExport(){var e=window.MedicalismChapterExporter;if(e)return e.exportCurrentChapterAsHTML();loadLazyScript('v2-chapter-exporter-js','./js/chapter-exporter.js?v=20270101b',function(){if(window.MedicalismChapterExporter)window.MedicalismChapterExporter.exportCurrentChapterAsHTML();});}
 
   /* ========================================================================
    * 3. LOCAL BACKUP / RESTORE & CLOUD SYNC HOOK (window.MedicalismSync)
@@ -366,7 +368,7 @@
 
       return {
         schemaVersion: '2.0',
-        app: 'medicalism-alborz',
+        app: 'medlecta-alborz',
         exportedAt: nowIso,
         keyCount: count,
         data: data
@@ -380,7 +382,7 @@
       var a = document.createElement('a');
       var dateTag = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = 'medicalism-profile-' + dateTag + '.json';
+      a.download = 'medlecta-profile-' + dateTag + '.json';
       document.body.appendChild(a);
       a.click();
       setTimeout(function () {
@@ -424,6 +426,16 @@
               return h && h.id ? h.id : ((h.chapterId || '') + '|' + (h.sectionId || '') + '|' + (h.text || ''));
             });
             safeSet(k, JSON.stringify(mergedHl));
+            appliedKeys++;
+            return;
+          }
+          if (k === 'medicalism_quiz_highlights_v1') {
+            var curQhl = parseJsonSafe(safeGet(k, '[]'), []);
+            var incQhl = parseJsonSafe(strVal, []);
+            var mergedQhl = mergeArraysUnique(curQhl, incQhl, function (h) {
+              return h && h.id ? h.id : ((h.qKey || '') + '|' + (h.text || ''));
+            });
+            safeSet(k, JSON.stringify(mergedQhl));
             appliedKeys++;
             return;
           }
@@ -524,6 +536,7 @@
   };
 
   window.MedicalismSync = MedicalismSync;
+  window.MedlectaSync = MedicalismSync;
 
   /* ========================================================================
    * 4. GPU-COMPOSITED READING PROGRESS BAR
@@ -948,5 +961,6 @@
     exportChapterOffline: triggerChapterExport,
     showToast: showToast
   };
+  window.MedlectaShell = window.MedicalismShell;
   if (!window.exportCurrentChapterAsHTML) window.exportCurrentChapterAsHTML = triggerChapterExport;
 })();
