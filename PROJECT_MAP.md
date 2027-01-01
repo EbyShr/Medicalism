@@ -47,7 +47,8 @@ The codebase evolved through three distinct architecture generations, which is w
 ```text
 Medicalism/
 ├── *.html                                  # 9 live root HTML entry pages (never move — GitHub Pages URLs!)
-├── build_courses.bat                       # 1-click V2.7 compiler + global search index builder
+├── build_courses.bat                       # [LOCAL ONLY, *.bat ignored] 1-click V2.7 compiler + global search index builder
+├── start_preview.bat                       # [LOCAL ONLY, *.bat ignored] 1-click local Medlecta preview server (http://127.0.0.1:8765/)
 ├── PROJECT_MAP.md                          # THIS FILE — master project orientation & runbook
 ├── AGENTS.md                               # Workspace rules & protected invariants
 ├── .gitignore
